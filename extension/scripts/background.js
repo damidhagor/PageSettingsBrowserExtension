@@ -26,16 +26,16 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     chrome.tabs.onActivated.addListener(refreshActiveTabInfo);
     chrome.tabs.onUpdated.addListener(refreshActiveTabInfo);
     function refreshActiveTabInfo() {
-        var _a;
         return __awaiter(this, void 0, void 0, function* () {
+            var _a;
             const activeTabInfo = yield getActiveTabInfo();
             console.log("Active tab changed: " + (activeTabInfo === null || activeTabInfo === void 0 ? void 0 : activeTabInfo.id) + ", " + (activeTabInfo === null || activeTabInfo === void 0 ? void 0 : activeTabInfo.url));
             yield updateBrowserActionState((_a = activeTabInfo === null || activeTabInfo === void 0 ? void 0 : activeTabInfo.id) !== null && _a !== void 0 ? _a : null);
         });
     }
     function updateBrowserActionState(tabId) {
-        var _a;
         return __awaiter(this, void 0, void 0, function* () {
+            var _a;
             if (tabId !== null) {
                 let result;
                 try {

@@ -30,8 +30,8 @@ function setZoomForPage(tabId, zoom) {
     });
 }
 function getSettingsFromPage(tabId) {
-    var _a;
     return __awaiter(this, void 0, void 0, function* () {
+        var _a;
         try {
             const settings = (_a = yield sendTabMessage(tabId, { topic: MessageTopics.GetPageSettings, payload: null })) !== null && _a !== void 0 ? _a : createDefaultPageSettings();
             settings.zoomFactor = yield getZoomFromPage(tabId);

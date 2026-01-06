@@ -34,8 +34,19 @@
     function getCurrentSettings(): PageSettings {
         const current = settings ?? createDefaultPageSettings();
 
-        current.scrollX = window.scrollX;
-        current.scrollY = window.scrollY;
+        current.scrollX = Math.round(
+            Math.max(
+                document.documentElement?.scrollLeft ?? 0,
+                document.body?.scrollLeft ?? 0,
+                window.scrollX ?? 0
+            ));
+
+        current.scrollY = Math.round(
+            Math.max(
+                document.documentElement?.scrollTop ?? 0,
+                document.body?.scrollTop ?? 0,
+                window.scrollY ?? 0
+            ));
 
         return current;
     }
@@ -43,7 +54,9 @@
     function applySettings(pageSettings: PageSettings) {
         settings = pageSettings;
         hideElements();
-        window.scroll(settings.scrollX, settings.scrollY);
+
+        document.documentElement.scrollTo(pageSettings.scrollX, pageSettings.scrollY);
+        document.body.scrollTo(pageSettings.scrollX, pageSettings.scrollY);
     }
 
 

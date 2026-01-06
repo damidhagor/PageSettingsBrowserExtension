@@ -12,8 +12,8 @@ function isTabInfo(obj) {
         && "y" in obj;
 }
 function getActiveTabId() {
-    var _a;
     return __awaiter(this, void 0, void 0, function* () {
+        var _a;
         const tabs = yield chrome.tabs.query({ active: true, currentWindow: true });
         return tabs.length > 0 ? (_a = tabs[0].id) !== null && _a !== void 0 ? _a : null : null;
     });

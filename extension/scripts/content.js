@@ -25,15 +25,17 @@
         sendResponse(result);
     });
     function getCurrentSettings() {
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
         const current = settings !== null && settings !== void 0 ? settings : createDefaultPageSettings();
-        current.scrollX = window.scrollX;
-        current.scrollY = window.scrollY;
+        current.scrollX = Math.max((_b = (_a = document.documentElement) === null || _a === void 0 ? void 0 : _a.scrollLeft) !== null && _b !== void 0 ? _b : 0, (_d = (_c = document.body) === null || _c === void 0 ? void 0 : _c.scrollLeft) !== null && _d !== void 0 ? _d : 0, (_e = window.scrollX) !== null && _e !== void 0 ? _e : 0);
+        current.scrollY = Math.max((_g = (_f = document.documentElement) === null || _f === void 0 ? void 0 : _f.scrollTop) !== null && _g !== void 0 ? _g : 0, (_j = (_h = document.body) === null || _h === void 0 ? void 0 : _h.scrollTop) !== null && _j !== void 0 ? _j : 0, (_k = window.scrollY) !== null && _k !== void 0 ? _k : 0);
         return current;
     }
     function applySettings(pageSettings) {
         settings = pageSettings;
         hideElements();
-        window.scroll(settings.scrollX, settings.scrollY);
+        document.documentElement.scrollTo(pageSettings.scrollX, pageSettings.scrollY);
+        document.body.scrollTo(pageSettings.scrollX, pageSettings.scrollY);
     }
     function showElements() {
         if (elements !== null) {
