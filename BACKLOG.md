@@ -50,7 +50,7 @@ An entry is not a request: do not start on it unless asked.
 - Which of the sibling's decisions to adopt as they are, confirmed part by part
   when taking them over (`F:\OpenMultipleUrlsBrowserExtension\AGENTS.md`, see `AGENTS.md`):
   ES modules (see below);
-  English and German; publishing on Edge Add-ons with a manual release workflow.
+  English and German.
 - Script structure when the code is reworked: ES modules like the sibling
   for the popup and the service worker (`"type": "module"` is documented),
   while content scripts cannot be modules (the extension docs offer no such option);
@@ -84,6 +84,11 @@ Possible new features, not decided; to be considered when the scope is discussed
   replacing the rasterized Bootstrap Icon.
 - Store listing (description, search terms, screenshots, privacy disclosure:
   settings are stored in the browser and synced by it, nothing is sent elsewhere).
+- Release skill: take over the sibling's `.claude/skills/release/SKILL.md`
+  and its rules in `AGENTS.md` (release pull request, release notes, Edge Add-ons upload),
+  adapted to this extension: zip name, smoke test, notes for the reviewers
+  explaining the permissions, the first submission as a new product,
+  and the store listing once it exists.
 - Rewrite `README.md` as repository documentation.
 - At the end of the overhaul, keep this repository and the sibling extension aligned:
   - in `AGENTS.md`, replace the line about the sibling as the guiding document

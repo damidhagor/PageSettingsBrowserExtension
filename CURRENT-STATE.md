@@ -39,7 +39,7 @@ A keyboard command loads the stored settings of the active tab's website and app
 
 | Item | Value |
 | --- | --- |
-| Manifest | V3, version `1.1`, name "Page Settings" |
+| Manifest | V3, version `1.0.0` (the first public version), name "Page Settings" |
 | Language | JavaScript as classic scripts sharing globals (no ES modules), loaded directly by the browser; no type checking |
 | UI | Bootstrap 5.3.2 (CSS and bundle JS) and Bootstrap Icons 1.11.2, vendored in `src/bootstrap/`; always dark (`data-bs-theme="dark"`) |
 | Build | none; `src/` is the extension root |
@@ -49,6 +49,7 @@ A keyboard command loads the stored settings of the active tab's website and app
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint and tests on pull requests and pushes to `master` |
 | Dependency updates | Dependabot (`.github/dependabot.yml`), monthly; not active before the final merge |
 | Localization | none, English only, texts hard-coded in HTML and JS |
+| Releases | "Release" workflow (`.github/workflows/release.yml`), not used yet: it runs only from `master` |
 | Store listing | none (never published) |
 
 ## Repository

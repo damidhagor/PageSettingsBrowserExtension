@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Page Settings",
-  "version": "1.1",
+  "version": "1.0.0",
   "author": "Alexander Jurk",
   "description": "Stores/Reloads page's zoom & scroll values and also a jquery query string which hides elements on the page.",
   "icons": {

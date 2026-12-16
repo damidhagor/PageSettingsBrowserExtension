@@ -151,13 +151,33 @@ taking only releases at least 7 days old.
   once it does, move the image back into `ci.yml`
   and remove `Dockerfile`, the "Read image" job and the build in the local command.
 
+## Releases and publishing
+
+The extension is to be published on **Microsoft Edge Add-ons**.
+
+- `src/manifest.json` is the only place the version lives, as `MAJOR.MINOR.PATCH`
+  (semantic versioning).
+- Releases come from `master` only.
+  The "Release" workflow (`.github/workflows/release.yml`, started manually)
+  zips the contents of `src/` and creates a draft GitHub release `v<version>`
+  with the zip and generated notes.
+- The maintainer publishes the release, which creates the tag,
+  uploads the release's zip in Partner Center and submits it for review;
+  there is no store API access.
+  Partner Center: <https://partner.microsoft.com>.
+
 ## CI security rules
 
 These apply to every CI workflow.
 
 - The lint and test job has no secrets, `permissions: contents: read`
   and `persist-credentials: false`.
-- Pin versions and GitHub Actions by commit SHA, install npm dependencies with `--ignore-scripts`.
+- The release job runs no npm, builds the zip from a fresh checkout of the exact commit
+  (never from artifacts of other jobs)
+  and is the only job with write access (`contents: write`, to create the release).
+  No workflow holds store credentials.
+- Pin versions and GitHub Actions by commit SHA, install npm dependencies with `--ignore-scripts`,
+  release only on a manual trigger.
 
 ## Conventions
 
