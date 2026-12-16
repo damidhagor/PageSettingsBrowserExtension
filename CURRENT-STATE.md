@@ -60,7 +60,6 @@ A keyboard command loads the stored settings of the active tab's website and app
   security updates, secret scanning with push protection, read-only workflow token,
   Actions pinned by SHA, and a "Default" ruleset on `master`
   (pull requests only, no deletion or force push), so far without a required status check.
-- The local folder is still `F:\PageSettingsChromeExtension`.
 - `package.json` states the license ISC, while `LICENSE` is MIT.
 - `to-do.txt` lists a planned settings rework (versioned settings type, migration on read/write).
 - No `.editorconfig` or `.gitattributes`; three tracked text files are stored with CRLF line endings

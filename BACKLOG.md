@@ -57,10 +57,6 @@ An entry is not a request: do not start on it unless asked.
 
 ## Work
 
-- Rename the local folder to `F:\PageSettingsBrowserExtension`
-  (close the Claude session and Visual Studio first),
-  and move Claude's project memory from `~\.claude\projects\F--PageSettingsChromeExtension\`
-  to `F--PageSettingsBrowserExtension\`.
 - Once CI exists: add its check as a required status check to the "Default" ruleset,
   as in the sibling ("Lint and test", branch up to date before merging).
 - Once the scope is settled: revisit the GitHub description and topics.
