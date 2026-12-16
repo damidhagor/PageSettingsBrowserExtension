@@ -25,6 +25,10 @@ An entry is not a request: do not start on it unless asked.
     shown filling the window (possibly in the top layer as a popover);
     independent of window size, but players may break when restyled.
     If it breaks players on the maintainer's video websites, rethink the direction.
+  - The website's own player controls must keep working:
+    maximize the player container (which holds the controls), not only the `<video>`.
+  - Options for flexibility, for example: without border, as a modal popup over the page,
+    with the video title shown.
   - How the mechanisms combine in one setting and one keyboard command,
     and how the popup presents them.
 - Scroll position: pixels (today), a relative position, or scrolling an element into view
@@ -82,6 +86,30 @@ An entry is not a request: do not start on it unless asked.
 - Testing approach for what the sibling did not need:
   content script, zoom, storage and the service worker in end-to-end tests.
 
+## Other extensions (store research, 2026-12-16)
+
+Not installed or tried; numbers from Edge Add-ons and chrome-stats.com.
+
+- Video maximizing:
+  - Chrome: "Video Maximizer – Zoom to Fill" (trophygeek, 20,000 users, 4.8)
+    enlarges the main video to fill the window with only `activeTab` and `storage`,
+    so "maximize element" with `activeTab` works in practice.
+    Open source under CC BY-SA 4.0 (github.com/trophygeek/universalvideomaximizer):
+    ideas are free to use, copying its code would make this extension share-alike.
+    Not on Edge Add-ons.
+    Others: "Maximize Video" (20,000), "Windowed" (90,000, turns the website's fullscreen
+    into a window or popup), small or YouTube-only ones.
+  - Edge: hardly anything; "Full Screen for Microsoft Edge" (Stefan vd, 21,000+)
+    is mainly real fullscreen with a video option, "VideoStage" is new with 10 users.
+  - Not checked: whether these keep the website's own player controls.
+- Hiding elements: many extensions on both stores and content blockers (uBlock Origin);
+  nearly all have an element picker and hide automatically and permanently per website.
+- Scroll and zoom per website: single-purpose extensions (for example ZoomCraft,
+  Mark Scroll Positions).
+- Nothing found that combines maximizing with hiding, scrolling and zoom,
+  saved per website and applied on purpose.
+  The store listing should lead with the video use case.
+
 ## Feature ideas
 
 Possible new features, not decided; to be considered when the scope is discussed.
@@ -89,7 +117,8 @@ Possible new features, not decided; to be considered when the scope is discussed
 - Applying settings automatically when a page loads, as an option per website
   next to applying on purpose (needs host permissions for those websites).
 - Element picker: pick the element to maximize, scroll to or hide by clicking it on the page,
-  instead of typing a CSS selector (typing stays possible).
+  instead of typing a CSS selector (typing stays possible);
+  comparable element-hiding extensions nearly all have one.
 
 - Settings rework (planned in 2021):
   - a version 2 settings type;
