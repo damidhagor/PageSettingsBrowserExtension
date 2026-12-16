@@ -19,6 +19,19 @@ the zoom level, the scroll position and a CSS selector for elements to hide
 Settings are stored per hostname and can be exported to and imported from a JSON file.
 A keyboard command loads the stored settings of the active tab's website and applies them.
 
+The extension was built for watching videos on several websites without fullscreen,
+and this is still its main goal:
+one keyboard command zooms and scrolls the page so the video is as big as the window allows.
+Hiding elements removes what changes from one video to the next around the video,
+such as wrapped titles, tag lists, floating headers or cookie banners,
+which would otherwise end up on top of the zoomed and scrolled video.
+
+This use case explains the current behaviour, which is intended:
+
+- Settings are applied only on purpose (Set or the keyboard command), never automatically.
+- Applied settings are not kept across navigation (`per-tab` zoom, reset by navigating).
+- Incognito windows use the same stored settings as normal windows.
+
 ## History
 
 | Date | Milestone |

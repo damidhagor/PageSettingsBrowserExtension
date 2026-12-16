@@ -12,14 +12,23 @@ An entry is not a request: do not start on it unless asked.
 
 ### Scope and behaviour
 
-- What the extension is for: which of zoom, scroll position and hiding elements stay,
-  and whether anything is added.
-- Applying settings automatically when a page loads, instead of only by hand
-  (Set or the keyboard command); per website opt-in or always.
-- Zoom: the browser already remembers zoom per website (`per-origin`),
-  while the extension sets `per-tab` zoom, which navigation resets.
-  Decide whether the extension keeps its own zoom, uses `per-origin`, or drops zoom.
-- Scroll position: pixels or a relative position,
+- Scope: the main goal stays making a video as big as the window allows
+  (see "Purpose" in `CURRENT-STATE.md`);
+  the extension may evolve to be more broadly useful for the public.
+  Applying on purpose and not keeping settings across navigation stay the default
+  (`per-tab` zoom fits that; `per-origin` would keep the zoom for the website).
+- Direction (tentative, to be confirmed with a prototype on real video websites):
+  "maximize element" is the fast main mechanism for videos,
+  and zoom, scroll position and hiding elements stay as additional mechanisms
+  for everything else and for what maximizing alone does not solve.
+  - Maximize element: a stored selector for the player container,
+    shown filling the window (possibly in the top layer as a popover);
+    independent of window size, but players may break when restyled.
+    If it breaks players on the maintainer's video websites, rethink the direction.
+  - How the mechanisms combine in one setting and one keyboard command,
+    and how the popup presents them.
+- Scroll position: pixels (today), a relative position, or scrolling an element into view
+  (a selector, independent of window size and layout),
   and when to apply it on pages that load content late.
 - Hiding elements: an injected style rule (`display: none !important`)
   would also hide elements added later and is easy to undo;
@@ -27,7 +36,9 @@ An entry is not a request: do not start on it unless asked.
 - What settings belong to: hostname (today), origin, or URL path patterns;
   whether `www.` and subdomains share settings.
 - Keyboard commands: keep `load-apply`, give it a suggested shortcut, add others.
-- Incognito: `spanning` (today), `split`, or not supported.
+- Incognito: `spanning` (today) or `split`; incognito must stay supported.
+  Both share the stored settings (`chrome.storage.sync` and `.local` are shared
+  between regular and incognito in either mode), so decide on other grounds.
 - Popup design: what the Get, Set, Reset, save and backup actions become,
   and how status and errors are shown.
 
@@ -36,9 +47,22 @@ An entry is not a request: do not start on it unless asked.
 - Permission model: a content script on every website and the `tabs` permission (today),
   versus `activeTab` with `scripting` on demand,
   or optional host permissions granted per website (needed for applying automatically).
-- Storage: `storage.sync` (today, synced, about 100 KB) or `storage.local`.
-- Export and import: a real file download, validation, error messages,
-  and whether the version 1 export format stays importable.
+  `activeTab` fits applying on purpose: the keyboard command and the toolbar action grant it,
+  it lasts until the user navigates away and shows no warning at install;
+  without a content script on every website, the scripts can become ES modules.
+  To verify in a prototype: that opening the popup grants it.
+- Settings storage mechanism, to be discussed as a whole:
+  `storage.sync` (today, synced, about 100 KB) or `storage.local`;
+  how settings are structured (today one unversioned entry per hostname)
+  and fit the new mechanisms (maximize element and the additional ones);
+  versioning and upgrading stored settings (see the settings rework under feature ideas);
+  the `storage.sync` quotas (known issue in `CURRENT-STATE.md`).
+- Import and export mechanism, to be discussed as a whole:
+  what it is for next to synced storage (backup, moving between browsers or profiles);
+  the file format and whether the version 1 export format stays importable;
+  all settings or chosen websites; whether an import replaces or merges;
+  a real file download, validation and error messages
+  (known issues in `CURRENT-STATE.md`).
 - Moving the maintainer's existing settings:
   an extension installed from the store has a different ID than the unpacked one,
   so its storage starts empty; importing an export is the way across.
@@ -61,6 +85,11 @@ An entry is not a request: do not start on it unless asked.
 ## Feature ideas
 
 Possible new features, not decided; to be considered when the scope is discussed.
+
+- Applying settings automatically when a page loads, as an option per website
+  next to applying on purpose (needs host permissions for those websites).
+- Element picker: pick the element to maximize, scroll to or hide by clicking it on the page,
+  instead of typing a CSS selector (typing stays possible).
 
 - Settings rework (planned in 2021):
   - a version 2 settings type;
