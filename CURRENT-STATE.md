@@ -33,6 +33,7 @@ A keyboard command loads the stored settings of the active tab's website and app
 | 2024-01 | Single icon for light/dark, popup redesign with Bootstrap 5.3.2 and Bootstrap Icons, dark theme |
 | 2024-02 | Save and backup buttons as split buttons |
 | 2026-01 | Scroll position read and applied on both `documentElement` and `body` |
+| 2026-12 | Overhaul started: repository renamed to `PageSettingsBrowserExtension`, GitHub settings aligned with the sibling extension |
 
 ## Technology
 
@@ -52,11 +53,18 @@ A keyboard command loads the stored settings of the active tab's website and app
 
 - `extension/` is the extension root (manifest, popup, compiled scripts, Bootstrap, icons).
 - `src/` holds the TypeScript sources, `src/functions/` the shared helpers.
-- `package.json` still names the old repository `RemoveDOMElementsBrowserExtension`
-  and the license ISC, while `LICENSE` is MIT.
-  The local git remote also uses the old name and works through GitHub's redirect.
+- GitHub repository `damidhagor/PageSettingsBrowserExtension`
+  (renamed from `RemoveDOMElementsBrowserExtension` and `PageSettingsChromeExtension`,
+  which redirect).
+  Its settings match the sibling extension's: squash merge only, Dependabot alerts and
+  security updates, secret scanning with push protection, read-only workflow token,
+  Actions pinned by SHA, and a "Default" ruleset on `master`
+  (pull requests only, no deletion or force push), so far without a required status check.
+- The local folder is still `F:\PageSettingsChromeExtension`.
+- `package.json` states the license ISC, while `LICENSE` is MIT.
 - `to-do.txt` lists a planned settings rework (versioned settings type, migration on read/write).
-- No `.editorconfig` or `.gitattributes`; 18 tracked files have CRLF line endings, 12 LF.
+- No `.editorconfig` or `.gitattributes`; three tracked text files are stored with CRLF line endings
+  (`.gitignore`, `src/content.ts`, `src/functions/page.ts`), the others with LF.
 - The icon is the Bootstrap Icon "columns-gap" in `#339AF0` (README), rasterized to PNG;
   there is no source file in the repo.
 
@@ -171,5 +179,3 @@ Observed by code reading; not yet verified at runtime unless stated.
     the icon buttons and split toggles have no accessible names.
 19. **README** says "JQuery query string" for what is a CSS selector,
     describes building with npm, and has no screenshots or store-listing text.
-20. **Repository name** says "Chrome" although Edge is the maintainer's browser;
-    the sibling extension uses the pattern `...BrowserExtension`.

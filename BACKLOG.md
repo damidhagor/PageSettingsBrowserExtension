@@ -46,8 +46,7 @@ An entry is not a request: do not start on it unless asked.
 
 ### Project
 
-- Name of the extension and of the repository
-  (the sibling extension uses `...BrowserExtension`; renaming needs GitHub, folder and references).
+- Display name of the extension in the browser and the store (today "Page Settings").
 - Whether to adopt the sibling's decisions as they are
   (`F:\OpenMultipleUrlsBrowserExtension\AGENTS.md`):
   Edge (primary) and Chrome only; plain HTML/CSS/JS with ES modules and no build step;
@@ -58,6 +57,13 @@ An entry is not a request: do not start on it unless asked.
 
 ## Work
 
+- Rename the local folder to `F:\PageSettingsBrowserExtension`
+  (close the Claude session and Visual Studio first),
+  and move Claude's project memory from `~\.claude\projects\F--PageSettingsChromeExtension\`
+  to `F--PageSettingsBrowserExtension\`.
+- Once CI exists: add its check as a required status check to the "Default" ruleset,
+  as in the sibling ("Lint and test", branch up to date before merging).
+- Once the scope is settled: revisit the GitHub description and topics.
 - `AGENTS.md` with the rules for agents, `.editorconfig` and `.gitattributes`
   (normalize line endings to LF).
 - Fix and cover the known issues in `CURRENT-STATE.md`.

@@ -1,4 +1,4 @@
-# PageSettingsChromeExtension
+# PageSettingsBrowserExtension
 
 This extensions enables saving and restoring the current zoom and scroll status of a page.
 It saves the page's current zoom factor and scroll position into chrome storage and can reload the stored settings and reapply them to the page.
