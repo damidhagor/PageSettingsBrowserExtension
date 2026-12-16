@@ -44,6 +44,81 @@ following the sibling extension in `F:\OpenMultipleUrlsBrowserExtension`.
   and content scripts cannot be modules.
   This is a straight port of the former TypeScript and changes when the code is reworked.
 
+## Repository layout
+
+- `src/` is the extension (see "Extension code").
+- `package.json` and `package-lock.json` at the root are dev tooling only and never shipped.
+- `biome.json`, `.editorconfig` and `.gitattributes` configure formatting, linting and line endings.
+- `Dockerfile` only names the Playwright image (tag and digest) the dev tools run in,
+  locally and in CI.
+- `.github/workflows/` holds the GitHub Actions workflows.
+
+## Development environment
+
+- **Node, npm and all dev tools run only in Docker**, in the official Playwright image
+  named in `Dockerfile`, the same image as in the sibling extension.
+  Never install them on the dev machine; no editor/IDE integration.
+- The root `package.json` (private) has exactly one dev dependency pinned to an exact version,
+  `@biomejs/biome`, plus `package-lock.json`.
+  Adding any other package needs discussion first.
+- `node_modules` lives in an anonymous container volume and never reaches the host
+  (Docker leaves an empty, gitignored `node_modules` mount folder).
+- If Docker is needed and Docker Desktop is not running, the agent may start it itself
+  with `docker desktop start` and wait for the engine without asking.
+  Run that command detached (in the background):
+  started from a normal agent shell command, Docker Desktop stops again when the command ends.
+
+Run lint from the repo root (PowerShell):
+
+```powershell
+docker run --rm -v "${PWD}:/work" -v /work/node_modules -w /work `
+  -e NPM_CONFIG_UPDATE_NOTIFIER=false (Get-Content Dockerfile | docker build -q -) `
+  sh -c "npm ci --ignore-scripts --no-audit --no-fund --loglevel=error && npm run lint"
+```
+
+To apply lint and format fixes, replace `npm run lint` with `npm run lint -- --write`.
+
+## Linting and formatting
+
+**Biome**, configured in `biome.json` with the recommended rules only.
+Formatting follows `.editorconfig` and ignored files follow `.gitignore`.
+Biome does not read `max_line_length`, so the line width of 100 is also set in `biome.json`;
+change both together.
+HTML formatting is enabled in `biome.json`, as Biome's HTML formatter is experimental
+and off by default; a Biome update can therefore change how HTML is formatted.
+
+- The vendored Bootstrap in `src/bootstrap/` is excluded.
+- `noUnusedVariables` is off for `src/scripts/functions/`:
+  Biome checks each file as a module and cannot see that the classic scripts
+  use each other's functions, so it reports every helper there as unused.
+  The override goes away when the scripts become modules.
+
+Errors fail lint and CI; warnings do not, but they are never accepted silently.
+Raise every warning from any tool (lint, npm, CI) with the user, new or pre-existing,
+and fix it by default.
+
+## CI
+
+**GitHub Actions**, `.github/workflows/ci.yml`,
+runs on every pull request and on every push to `master`.
+
+- The "Read image" job reads the image from `Dockerfile`;
+  the "Lint and test" job runs lint in it (tests follow).
+  "Lint and test" also runs, and fails, when "Read image" fails,
+  because a skipped required check counts as passed.
+- Lint uses `biome ci`, which reports problems as annotations on the pull request.
+- A new workflow or a change to one is tested in its pull request:
+  `pull_request` runs the workflow file of the pull request's merge commit.
+  Triggers such as `workflow_dispatch` and `schedule` only work once the workflow is on `master`.
+
+## CI security rules
+
+These apply to every CI workflow.
+
+- The lint job has no secrets, `permissions: contents: read`
+  and `persist-credentials: false`.
+- Pin versions and GitHub Actions by commit SHA, install npm dependencies with `--ignore-scripts`.
+
 ## Conventions
 
 - **Line endings are LF** (`.editorconfig` and `.gitattributes`), UTF-8 without BOM, final newline.

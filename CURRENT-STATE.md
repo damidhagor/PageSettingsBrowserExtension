@@ -43,8 +43,10 @@ A keyboard command loads the stored settings of the active tab's website and app
 | Language | JavaScript as classic scripts sharing globals (no ES modules), loaded directly by the browser; no type checking |
 | UI | Bootstrap 5.3.2 (CSS and bundle JS) and Bootstrap Icons 1.11.2, vendored in `src/bootstrap/`; always dark (`data-bs-theme="dark"`) |
 | Build | none; `src/` is the extension root |
-| Dependencies | none besides the vendored Bootstrap; no npm |
-| Lint / format / tests / CI | none |
+| Dependencies | none at runtime besides the vendored Bootstrap; dev tooling via npm in Docker (see `AGENTS.md`) |
+| Lint / format | Biome (npm, run in Docker), see `AGENTS.md`; the code does not pass it yet |
+| Tests | none |
+| CI | GitHub Actions (`.github/workflows/ci.yml`): lint on pull requests and pushes to `master` |
 | Localization | none, English only, texts hard-coded in HTML and JS |
 | Store listing | none (never published) |
 
@@ -60,11 +62,13 @@ A keyboard command loads the stored settings of the active tab's website and app
   security updates, secret scanning with push protection, read-only workflow token,
   Actions pinned by SHA, and a "Default" ruleset on `master`
   (pull requests only, no deletion or force push), so far without a required status check.
-- `AGENTS.md` holds the rules for agents and the overhaul process.
+- `AGENTS.md` holds the rules for agents, the overhaul process and the tooling.
 - `.editorconfig` and `.gitattributes` are taken over from the sibling extension:
   LF line endings for all text files, UTF-8, 4 spaces (2 for JSON and YAML),
   lines up to 100 characters.
-  The existing code is not reformatted to match (for example long lines in `src/scripts/`).
+- `Dockerfile`, `package.json`, `biome.json` and `.github/workflows/ci.yml`
+  set up Biome and CI as in the sibling extension.
+  The code in `src/` is not formatted with it yet and has lint errors and warnings.
 - The icon is the Bootstrap Icon "columns-gap" in `#339AF0` (README), rasterized to PNG;
   there is no source file in the repo.
 

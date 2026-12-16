@@ -50,7 +50,7 @@ An entry is not a request: do not start on it unless asked.
 - Which of the sibling's decisions to adopt as they are, confirmed part by part
   when taking them over (`F:\OpenMultipleUrlsBrowserExtension\AGENTS.md`, see `AGENTS.md`):
   ES modules (see below);
-  Biome; Playwright tests run in Docker; GitHub Actions CI; Dependabot;
+  Playwright tests; Dependabot;
   English and German; publishing on Edge Add-ons with a manual release workflow.
 - Script structure when the code is reworked: ES modules like the sibling
   for the popup and the service worker (`"type": "module"` is documented),
@@ -71,8 +71,12 @@ Possible new features, not decided; to be considered when the scope is discussed
 
 ## Work
 
-- Once CI exists: add its check as a required status check to the "Default" ruleset,
-  as in the sibling ("Lint and test", branch up to date before merging).
+- Address the warnings behind the `noUnusedVariables` override for `src/scripts/functions/`
+  in `biome.json` (see `AGENTS.md`), so the override can be removed:
+  helpers that only look unused because the classic scripts share globals,
+  and the really unused ones (`isTabInfo`, `sendRuntimeMessage`, `setElementsStateToPage`).
+- Once the code passes CI: add "Lint and test" as a required status check
+  to the "Default" ruleset, as in the sibling (branch up to date before merging).
 - Once the scope is settled: revisit the GitHub description and topics.
 - Fix and cover the known issues in `CURRENT-STATE.md`.
 - Modernise the extension to current Edge extension best practices
