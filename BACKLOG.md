@@ -54,7 +54,19 @@ An entry is not a request: do not start on it unless asked.
   `activeTab` fits applying on purpose: the keyboard command and the toolbar action grant it,
   it lasts until the user navigates away and shows no warning at install;
   without a content script on every website, the scripts can become ES modules.
-  To verify in a prototype: that opening the popup grants it.
+  Code injected with `scripting.executeScript` stays in the page until it navigates or reloads,
+  across tab switches, like today's content script;
+  injecting again reuses the same isolated world.
+  So applied settings and "Get" keep working.
+  The toolbar icon is no longer disabled on pages without the content script;
+  the popup reports pages it cannot access (`edge://` pages, the store) instead.
+  To verify in a prototype: that opening the popup grants it,
+  and that switching tabs and back keeps the grant.
+- Reading the applied state back from the page instead of keeping it in script variables:
+  hidden elements as an injected `<style>` element (removing it undoes them),
+  zoom from `tabs.getZoom`, scroll position live from the page,
+  the maximized element by a marker attribute;
+  "Get" then stays correct after repeated injection or an extension reload.
 - Settings storage mechanism, to be discussed as a whole:
   `storage.sync` (today, synced, about 100 KB) or `storage.local`;
   how settings are structured (today one unversioned entry per hostname)
