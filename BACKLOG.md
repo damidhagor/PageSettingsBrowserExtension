@@ -47,8 +47,8 @@ An entry is not a request: do not start on it unless asked.
 ### Project
 
 - Display name of the extension in the browser and the store (today "Page Settings").
-- Whether to adopt the sibling's decisions as they are
-  (`F:\OpenMultipleUrlsBrowserExtension\AGENTS.md`):
+- Which of the sibling's decisions to adopt as they are, confirmed part by part
+  when taking them over (`F:\OpenMultipleUrlsBrowserExtension\AGENTS.md`, see `AGENTS.md`):
   Edge (primary) and Chrome only; plain HTML/CSS/JS with ES modules and no build step;
   Biome; Playwright tests run in Docker; GitHub Actions CI; Dependabot;
   English and German; publishing on Edge Add-ons with a manual release workflow.
@@ -60,7 +60,6 @@ An entry is not a request: do not start on it unless asked.
 - Once CI exists: add its check as a required status check to the "Default" ruleset,
   as in the sibling ("Lint and test", branch up to date before merging).
 - Once the scope is settled: revisit the GitHub description and topics.
-- `AGENTS.md` with the rules for agents.
 - Fix and cover the known issues in `CURRENT-STATE.md`.
 - Modernise the extension to current Chrome/Edge extension best practices
   (manifest fields, i18n, accessibility, permissions review).

@@ -60,6 +60,7 @@ A keyboard command loads the stored settings of the active tab's website and app
   security updates, secret scanning with push protection, read-only workflow token,
   Actions pinned by SHA, and a "Default" ruleset on `master`
   (pull requests only, no deletion or force push), so far without a required status check.
+- `AGENTS.md` holds the rules for agents and the overhaul process.
 - `package.json` states the license ISC, while `LICENSE` is MIT.
 - `to-do.txt` lists a planned settings rework (versioned settings type, migration on read/write).
 - `.editorconfig` and `.gitattributes` are taken over from the sibling extension:
