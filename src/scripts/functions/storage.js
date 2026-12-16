@@ -6,9 +6,13 @@ async function loadSettingsFromStorage(key) {
                 reject(chrome.runtime.lastError.message);
             }
 
-            const settings = (results !== null && results !== undefined && key in results && isPageSettings(results[key]))
-                ? results[key]
-                : createDefaultPageSettings();
+            const settings =
+                results !== null &&
+                results !== undefined &&
+                key in results &&
+                isPageSettings(results[key])
+                    ? results[key]
+                    : createDefaultPageSettings();
             resolve(settings);
         });
     });
@@ -16,8 +20,7 @@ async function loadSettingsFromStorage(key) {
 
 function saveSettingsToStorage(key, settings) {
     try {
-        if (isHostnameValid(key))
-            chrome.storage.sync.set({ [key]: settings });
+        if (isHostnameValid(key)) chrome.storage.sync.set({ [key]: settings });
     } catch (error) {
         console.log(`Error saving settings: ${error.message}`);
     }
@@ -39,10 +42,10 @@ async function loadAllSettingsFromStorage() {
                 reject(chrome.runtime.lastError.message);
             }
 
-            let settings = {};
-            let keys = Object.keys(results).filter(key => isPageSettings(results[key]));
+            const settings = {};
+            const keys = Object.keys(results).filter((key) => isPageSettings(results[key]));
 
-            keys.forEach(key => {
+            keys.forEach((key) => {
                 settings[key] = results[key];
             });
 

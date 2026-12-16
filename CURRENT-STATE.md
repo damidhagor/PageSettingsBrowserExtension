@@ -44,7 +44,7 @@ A keyboard command loads the stored settings of the active tab's website and app
 | UI | Bootstrap 5.3.2 (CSS and bundle JS) and Bootstrap Icons 1.11.2, vendored in `src/bootstrap/`; always dark (`data-bs-theme="dark"`) |
 | Build | none; `src/` is the extension root |
 | Dependencies | none at runtime besides the vendored Bootstrap; dev tooling via npm in Docker (see `AGENTS.md`) |
-| Lint / format | Biome (npm, run in Docker), see `AGENTS.md`; the code does not pass it yet |
+| Lint / format | Biome (npm, run in Docker), see `AGENTS.md` |
 | Tests | none |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint on pull requests and pushes to `master` |
 | Localization | none, English only, texts hard-coded in HTML and JS |
@@ -61,14 +61,15 @@ A keyboard command loads the stored settings of the active tab's website and app
   Its settings match the sibling extension's: squash merge only, Dependabot alerts and
   security updates, secret scanning with push protection, read-only workflow token,
   Actions pinned by SHA, and a "Default" ruleset on `master`
-  (pull requests only, no deletion or force push), so far without a required status check.
+  (pull requests only, no deletion or force push, "Lint and test" required and up to date).
+- The draft pull request #1 from `modernization` into `master` collects the overhaul,
+  so CI runs on every push.
 - `AGENTS.md` holds the rules for agents, the overhaul process and the tooling.
 - `.editorconfig` and `.gitattributes` are taken over from the sibling extension:
   LF line endings for all text files, UTF-8, 4 spaces (2 for JSON and YAML),
   lines up to 100 characters.
 - `Dockerfile`, `package.json`, `biome.json` and `.github/workflows/ci.yml`
   set up Biome and CI as in the sibling extension.
-  The code in `src/` is not formatted with it yet and has lint errors and warnings.
 - The icon is the Bootstrap Icon "columns-gap" in `#339AF0` (README), rasterized to PNG;
   there is no source file in the repo.
 
@@ -166,6 +167,8 @@ Observed by code reading; not yet verified at runtime unless stated.
     only logs to the console.
 11. **No input validation**: non-numeric zoom or scroll values become `NaN`
     and are applied and saved as they are.
+    The loose `==`/`!=` comparisons in `popup.js` and `settings.js` that rely on this
+    are marked with `biome-ignore` until values are validated.
 12. **`storage.sync` quotas** (about 100 KB in total, 8 KB per item, 512 items)
     limit the number of websites and are not handled.
 13. **Dead code**: the popup's handlers for `GetSettingsFromPage` and `SetSettingsToPage`

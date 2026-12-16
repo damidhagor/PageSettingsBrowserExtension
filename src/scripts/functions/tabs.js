@@ -1,13 +1,11 @@
 function isTabInfo(obj) {
-    return "x" in obj
-        && "y" in obj;
+    return "x" in obj && "y" in obj;
 }
-
 
 async function getActiveTabId() {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
 
-    return tabs.length > 0 ? tabs[0].id ?? null : null;
+    return tabs.length > 0 ? (tabs[0].id ?? null) : null;
 }
 
 async function getTabInfo(tabId) {
@@ -22,7 +20,6 @@ async function getTabInfo(tabId) {
 
 async function getActiveTabInfo() {
     try {
-
         const id = await getActiveTabId();
         return id !== null ? await getTabInfo(id) : null;
     } catch (error) {
@@ -38,13 +35,10 @@ function createTabInfo(tab) {
         let hostname = null;
 
         try {
-            if (typeof tab.url === "string")
-                url = new URL(tab.url);
-            else if (typeof tab.pendingUrl === "string")
-                url = new URL(tab.pendingUrl);
-            else
-                url = null;
-        } catch { }
+            if (typeof tab.url === "string") url = new URL(tab.url);
+            else if (typeof tab.pendingUrl === "string") url = new URL(tab.pendingUrl);
+            else url = null;
+        } catch {}
 
         hostname = url?.hostname ?? null;
 

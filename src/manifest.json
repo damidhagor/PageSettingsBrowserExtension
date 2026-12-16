@@ -24,10 +24,7 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
+      "matches": ["http://*/*", "https://*/*"],
       "js": [
         "scripts/functions/settings.js",
         "scripts/functions/messages.js",
@@ -37,11 +34,7 @@
     }
   ],
   "incognito": "spanning",
-  "permissions": [
-    "storage",
-    "tabs",
-    "downloads"
-  ],
+  "permissions": ["storage", "tabs", "downloads"],
   "commands": {
     "load-apply": {
       "description": "Load & apply page settings"

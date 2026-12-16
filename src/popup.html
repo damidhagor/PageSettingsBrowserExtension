@@ -1,8 +1,8 @@
-<!DOCTYPE html>
-<html data-bs-theme="dark">
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
     <head>
-        <link rel="stylesheet" type="text/css" href="bootstrap/bootstrap.min.css" />
-        <link rel="stylesheet" type="text/css" href="bootstrap/bootstrap-icons.min.css" />
+        <link rel="stylesheet" type="text/css" href="bootstrap/bootstrap.min.css">
+        <link rel="stylesheet" type="text/css" href="bootstrap/bootstrap-icons.min.css">
         <script src="bootstrap/bootstrap.bundle.min.js"></script>
 
         <script src="scripts/functions/settings.js"></script>
@@ -15,14 +15,12 @@
     </head>
 
     <body>
-        <div class="d-flex flex-column gap-2 m-2"
-             style="width: 400px; height: 500px;">
+        <div class="d-flex flex-column gap-2 m-2" style="width: 400px; height: 500px;">
             <div class="d-flex flex-row align-items-baseline">
                 <h3>Page Settings</h3>
 
                 <div id="statusLbl" class="badge ms-auto"></div>
             </div>
-
 
             <div>
                 <h6 class="form-label">Website</h6>
@@ -55,36 +53,68 @@
 
             <div class="d-flex flex-column flex-grow-1">
                 <h6 class="form-label">Remove Elements</h6>
-                <textarea id="elementsQueryTb"
-                          class="form-control flex-grow-1"
-                          style="resize: none;"></textarea>
+                <textarea
+                    id="elementsQueryTb"
+                    class="form-control flex-grow-1"
+                    style="resize: none;"
+                ></textarea>
             </div>
 
             <div class="d-flex flex-row gap-2 justify-content-end">
-                <button class="btn btn-primary" id="getBtn">Get</button>
-                <button class="btn btn-primary" id="setBtn">Set</button>
-                <button class="btn btn-primary" id="resetBtn">Reset</button>
+                <button type="button" class="btn btn-primary" id="getBtn">Get</button>
+                <button type="button" class="btn btn-primary" id="setBtn">Set</button>
+                <button type="button" class="btn btn-primary" id="resetBtn">Reset</button>
 
                 <div class="btn-group dropup ms-auto">
-                    <button class="btn btn-primary" id="saveBtn1">
+                    <button type="button" class="btn btn-primary" id="saveBtn1">
                         <i class="bi bi-floppy"></i>
                     </button>
-                    <button class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false"></button>
+                    <button
+                        type="button"
+                        class="btn btn-primary dropdown-toggle dropdown-toggle-split"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    ></button>
                     <ul class="dropdown-menu">
-                        <li><button class="dropdown-item" id="saveBtn2">Store settings</button></li>
-                        <li><button class="dropdown-item" id="loadBtn">Load stored settings</button></li>
-                        <li><button class="dropdown-item" id="clearBtn">Clear stored settings</button></li>
+                        <li>
+                            <button type="button" class="dropdown-item" id="saveBtn2">
+                                Store settings
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item" id="loadBtn">
+                                Load stored settings
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item" id="clearBtn">
+                                Clear stored settings
+                            </button>
+                        </li>
                     </ul>
                 </div>
 
                 <div class="btn-group dropup">
-                    <button class="btn btn-primary" id="backupBtn1">
+                    <button type="button" class="btn btn-primary" id="backupBtn1">
                         <i class="bi bi-download"></i>
                     </button>
-                    <button class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false"></button>
+                    <button
+                        type="button"
+                        class="btn btn-primary dropdown-toggle dropdown-toggle-split"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    ></button>
                     <ul class="dropdown-menu">
-                        <li><button class="dropdown-item" id="backupBtn2">Export all settings</button></li>
-                        <li><button class="dropdown-item" id="restoreBtn">Import all settings</button></li>
+                        <li>
+                            <button type="button" class="dropdown-item" id="backupBtn2">
+                                Export all settings
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item" id="restoreBtn">
+                                Import all settings
+                            </button>
+                        </li>
                         <li><input id="restoreInput" type="file" style="display: none;"></li>
                     </ul>
                 </div>

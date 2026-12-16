@@ -2,7 +2,7 @@
     const SettingsStatus = {
         Unsaved: 0,
         Saved: 1,
-        Changed: 2
+        Changed: 2,
     };
 
     let activeTabInfo = null;
@@ -30,29 +30,43 @@
     document.addEventListener("DOMContentLoaded", async () => {
         websiteTb = document.querySelector("#websiteLbl");
         statusLbl = document.querySelector("#statusLbl");
-        (zoomTb = document.querySelector("#zoomTb"))?.addEventListener("input", tb_input);
-        (scrollXTb = document.querySelector("#scrollXTb"))?.addEventListener("input", tb_input);
-        (scrollYTb = document.querySelector("#scrollYTb"))?.addEventListener("input", tb_input);
-        (elementsQueryTb = document.querySelector("#elementsQueryTb"))?.addEventListener("input", tb_input);
-        (loadBtn = document.querySelector("#loadBtn"))?.addEventListener("click", loadBtn_click);
-        (saveBtn1 = document.querySelector("#saveBtn1"))?.addEventListener("click", saveBtn_click);
-        (saveBtn2 = document.querySelector("#saveBtn2"))?.addEventListener("click", saveBtn_click);
-        (clearBtn = document.querySelector("#clearBtn"))?.addEventListener("click", clearBtn_click);
-        (getBtn = document.querySelector("#getBtn"))?.addEventListener("click", getBtn_click);
-        (setBtn = document.querySelector("#setBtn"))?.addEventListener("click", setBtn_click);
-        (resetBtn = document.querySelector("#resetBtn"))?.addEventListener("click", resetBtn_click);
-        (backupBtn1 = document.querySelector("#backupBtn1"))?.addEventListener("click", backupBtn_click);
-        (backupBtn2 = document.querySelector("#backupBtn2"))?.addEventListener("click", backupBtn_click);
-        (restoreBtn = document.querySelector("#restoreBtn"))?.addEventListener("click", restoreBtn_click);
-        (restoreInput = document.querySelector("#restoreInput"))?.addEventListener("change", restoreInput_change);
+        zoomTb = document.querySelector("#zoomTb");
+        zoomTb?.addEventListener("input", tb_input);
+        scrollXTb = document.querySelector("#scrollXTb");
+        scrollXTb?.addEventListener("input", tb_input);
+        scrollYTb = document.querySelector("#scrollYTb");
+        scrollYTb?.addEventListener("input", tb_input);
+        elementsQueryTb = document.querySelector("#elementsQueryTb");
+        elementsQueryTb?.addEventListener("input", tb_input);
+        loadBtn = document.querySelector("#loadBtn");
+        loadBtn?.addEventListener("click", loadBtn_click);
+        saveBtn1 = document.querySelector("#saveBtn1");
+        saveBtn1?.addEventListener("click", saveBtn_click);
+        saveBtn2 = document.querySelector("#saveBtn2");
+        saveBtn2?.addEventListener("click", saveBtn_click);
+        clearBtn = document.querySelector("#clearBtn");
+        clearBtn?.addEventListener("click", clearBtn_click);
+        getBtn = document.querySelector("#getBtn");
+        getBtn?.addEventListener("click", getBtn_click);
+        setBtn = document.querySelector("#setBtn");
+        setBtn?.addEventListener("click", setBtn_click);
+        resetBtn = document.querySelector("#resetBtn");
+        resetBtn?.addEventListener("click", resetBtn_click);
+        backupBtn1 = document.querySelector("#backupBtn1");
+        backupBtn1?.addEventListener("click", backupBtn_click);
+        backupBtn2 = document.querySelector("#backupBtn2");
+        backupBtn2?.addEventListener("click", backupBtn_click);
+        restoreBtn = document.querySelector("#restoreBtn");
+        restoreBtn?.addEventListener("click", restoreBtn_click);
+        restoreInput = document.querySelector("#restoreInput");
+        restoreInput?.addEventListener("change", restoreInput_change);
 
-        chrome.runtime.onMessage.addListener(async (request, sender, sendResponse) => {
+        chrome.runtime.onMessage.addListener(async (request, _sender, sendResponse) => {
             let result = false;
 
             const message = request;
             if (isMessage(message)) {
                 const topic = message.topic;
-                const payload = message.payload;
 
                 if (topic === MessageTopics.GetSettingsFromPage) {
                     getFromPage();
@@ -68,7 +82,6 @@
 
         await loadSettings();
     });
-
 
     // #region Eventhandlers
     function tb_input() {
@@ -113,7 +126,6 @@
     }
     // #endregion
 
-
     async function loadSettings() {
         activeTabInfo = await getActiveTabInfo();
         if (activeTabInfo !== null && activeTabInfo.host !== null) {
@@ -136,7 +148,6 @@
             settingsStatus = SettingsStatus.Saved;
             setSettingsToUI();
         }
-
     }
 
     function clearSettings() {
@@ -151,7 +162,7 @@
 
     async function importSettings() {
         if (restoreInput.files !== null && restoreInput.files.length > 0) {
-            let file = restoreInput.files[0];
+            const file = restoreInput.files[0];
             try {
                 await importSettingsFromFile(file);
                 alert("Settings have been successfully imported.");
@@ -160,7 +171,6 @@
             }
         }
     }
-
 
     async function getFromPage() {
         const activeTabId = await getActiveTabId();
@@ -174,8 +184,7 @@
         getSettingsFromUI();
 
         const activeTabId = await getActiveTabId();
-        if (activeTabId !== null)
-            await setSettingsToPage(activeTabId, settings);
+        if (activeTabId !== null) await setSettingsToPage(activeTabId, settings);
     }
 
     async function resetPage() {
@@ -183,12 +192,10 @@
         await setToPage();
     }
 
-
     function resetSettings() {
         settings = createDefaultPageSettings();
         setSettingsToUI();
     }
-
 
     function getSettingsFromUI() {
         settings.zoomFactor = parseFloat(zoomTb.value) / 100;
@@ -200,51 +207,63 @@
     function setSettingsToUI() {
         updateStatusLbl();
         websiteTb.value = activeTabInfo?.host ?? "unknown";
-        zoomTb.value = isNaN(settings.zoomFactor) || settings.zoomFactor === null ? "-" : String(settings.zoomFactor * 100);
-        scrollXTb.value = isNaN(settings.scrollX) || settings.scrollX == null ? "-" : String(settings.scrollX);
-        scrollYTb.value = isNaN(settings.scrollY) || settings.scrollY == null ? "-" : String(settings.scrollY);
+        zoomTb.value =
+            Number.isNaN(Number(settings.zoomFactor)) || settings.zoomFactor === null
+                ? "-"
+                : String(settings.zoomFactor * 100);
+        scrollXTb.value =
+            Number.isNaN(Number(settings.scrollX)) || settings.scrollX == null
+                ? "-"
+                : String(settings.scrollX);
+        scrollYTb.value =
+            Number.isNaN(Number(settings.scrollY)) || settings.scrollY == null
+                ? "-"
+                : String(settings.scrollY);
         elementsQueryTb.value = settings.elements ?? "";
         saveBtn1.disabled = !isHostnameValid(activeTabInfo?.host);
         saveBtn2.disabled = !isHostnameValid(activeTabInfo?.host);
     }
 
     function updateStatusLbl() {
-        const saved = settingsStatus === SettingsStatus.Saved || settingsStatus === SettingsStatus.Changed;
+        const saved =
+            settingsStatus === SettingsStatus.Saved || settingsStatus === SettingsStatus.Changed;
         const zoom = parseFloat(zoomTb.value);
         const scrollX = parseFloat(scrollXTb.value);
         const scrollY = parseFloat(scrollYTb.value);
         const query = elementsQueryTb.value;
 
+        // Loose comparisons kept from the port: stored or imported settings are not validated
+        // and may hold other types.
         let changed = false;
-        if (zoom / 100 != settings.zoomFactor
-            || scrollX != settings.scrollX
-            || scrollY != settings.scrollY
-            || query != settings.elements)
+        if (
+            // biome-ignore lint/suspicious/noDoubleEquals: see above
+            zoom / 100 != settings.zoomFactor ||
+            // biome-ignore lint/suspicious/noDoubleEquals: see above
+            scrollX != settings.scrollX ||
+            // biome-ignore lint/suspicious/noDoubleEquals: see above
+            scrollY != settings.scrollY ||
+            // biome-ignore lint/suspicious/noDoubleEquals: see above
+            query != settings.elements
+        )
             changed = true;
 
-        if (saved && changed)
-            settingsStatus = SettingsStatus.Changed;
-        else if (saved && !changed)
-            settingsStatus = SettingsStatus.Saved;
-        else
-            settingsStatus = SettingsStatus.Unsaved
+        if (saved && changed) settingsStatus = SettingsStatus.Changed;
+        else if (saved && !changed) settingsStatus = SettingsStatus.Saved;
+        else settingsStatus = SettingsStatus.Unsaved;
 
         statusLbl.classList.remove("text-bg-danger", "text-bg-success", "text-bg-warning");
 
-        if (settingsStatus == SettingsStatus.Unsaved) {
+        if (settingsStatus === SettingsStatus.Unsaved) {
             statusLbl.classList.add("text-bg-danger");
-            statusLbl.innerText = "Unsaved";
-        }
-        else if (settingsStatus == SettingsStatus.Saved) {
+            statusLbl.textContent = "Unsaved";
+        } else if (settingsStatus === SettingsStatus.Saved) {
             statusLbl.classList.add("text-bg-success");
-            statusLbl.innerText = "Saved";
-        }
-        else if (settingsStatus == SettingsStatus.Changed) {
+            statusLbl.textContent = "Saved";
+        } else if (settingsStatus === SettingsStatus.Changed) {
             statusLbl.classList.add("text-bg-warning");
-            statusLbl.innerText = "Changed";
-        }
-        else {
-            statusLbl.innerText = "";
+            statusLbl.textContent = "Changed";
+        } else {
+            statusLbl.textContent = "";
         }
     }
 }

@@ -2,8 +2,7 @@
     let settings = createDefaultPageSettings();
     let elements = null;
 
-
-    chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
+    chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
         let result = false;
 
         const message = request;
@@ -13,15 +12,12 @@
 
             if (topic === MessageTopics.GetStatus) {
                 result = true;
-            }
-            else if (topic === MessageTopics.GetPageSettings) {
+            } else if (topic === MessageTopics.GetPageSettings) {
                 result = getCurrentSettings();
-            }
-            else if (topic === MessageTopics.SetPageSettings && isPageSettings(payload)) {
+            } else if (topic === MessageTopics.SetPageSettings && isPageSettings(payload)) {
                 applySettings(payload);
                 result = true;
-            }
-            else if (topic === MessageTopics.SetElementsState && isBoolean(payload)) {
+            } else if (topic === MessageTopics.SetElementsState && isBoolean(payload)) {
                 payload ? showElements() : hideElements();
                 result = true;
             }
@@ -30,7 +26,6 @@
         sendResponse(result);
     });
 
-
     function getCurrentSettings() {
         const current = settings ?? createDefaultPageSettings();
 
@@ -38,15 +33,17 @@
             Math.max(
                 document.documentElement?.scrollLeft ?? 0,
                 document.body?.scrollLeft ?? 0,
-                window.scrollX ?? 0
-            ));
+                window.scrollX ?? 0,
+            ),
+        );
 
         current.scrollY = Math.round(
             Math.max(
                 document.documentElement?.scrollTop ?? 0,
                 document.body?.scrollTop ?? 0,
-                window.scrollY ?? 0
-            ));
+                window.scrollY ?? 0,
+            ),
+        );
 
         return current;
     }
@@ -59,10 +56,11 @@
         document.body.scrollTo(pageSettings.scrollX, pageSettings.scrollY);
     }
 
-
     function showElements() {
         if (elements !== null) {
-            elements.forEach(e => e.style.display = "");
+            elements.forEach((e) => {
+                e.style.display = "";
+            });
         }
     }
 
@@ -71,12 +69,14 @@
 
         const query = settings.elements;
 
-        console.log("Hide query: " + query);
+        console.log(`Hide query: ${query}`);
 
         elements = null;
         if (query !== null && query !== "") {
             elements = document.querySelectorAll(query);
-            elements.forEach(e => e.style.display = "none");
+            elements.forEach((e) => {
+                e.style.display = "none";
+            });
         }
 
         console.log("Hidden elements: ", elements);

@@ -75,8 +75,6 @@ Possible new features, not decided; to be considered when the scope is discussed
   in `biome.json` (see `AGENTS.md`), so the override can be removed:
   helpers that only look unused because the classic scripts share globals,
   and the really unused ones (`isTabInfo`, `sendRuntimeMessage`, `setElementsStateToPage`).
-- Once the code passes CI: add "Lint and test" as a required status check
-  to the "Default" ruleset, as in the sibling (branch up to date before merging).
 - Once the scope is settled: revisit the GitHub description and topics.
 - Fix and cover the known issues in `CURRENT-STATE.md`.
 - Modernise the extension to current Edge extension best practices
