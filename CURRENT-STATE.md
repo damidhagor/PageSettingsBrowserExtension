@@ -33,26 +33,26 @@ A keyboard command loads the stored settings of the active tab's website and app
 | 2024-01 | Single icon for light/dark, popup redesign with Bootstrap 5.3.2 and Bootstrap Icons, dark theme |
 | 2024-02 | Save and backup buttons as split buttons |
 | 2026-01 | Scroll position read and applied on both `documentElement` and `body` |
-| 2026-12 | Overhaul started: repository renamed to `PageSettingsBrowserExtension`, GitHub settings aligned with the sibling extension |
+| 2026-12 | Overhaul started: repository renamed to `PageSettingsBrowserExtension`, GitHub settings aligned with the sibling extension, ported from TypeScript to plain JavaScript in `src/` without behaviour changes |
 
 ## Technology
 
 | Item | Value |
 | --- | --- |
 | Manifest | V3, version `1.1`, name "Page Settings" |
-| Language | TypeScript in `src/` (global scripts, no ES modules), compiled with a globally installed `tsc` (version not recorded) to `extension/scripts/` |
-| Types | `@types/chrome` 0.1.32, listed under `dependencies` |
-| UI | Bootstrap 5.3.2 (CSS and bundle JS) and Bootstrap Icons 1.11.2, vendored in `extension/bootstrap/`; always dark (`data-bs-theme="dark"`) |
-| Build | `tsc` (`tsconfig.json`, target ES6); output committed to git; build tasks only in the gitignored `.vscode/tasks.json` |
-| Dependencies | none at runtime besides the vendored Bootstrap |
+| Language | JavaScript as classic scripts sharing globals (no ES modules), loaded directly by the browser; no type checking |
+| UI | Bootstrap 5.3.2 (CSS and bundle JS) and Bootstrap Icons 1.11.2, vendored in `src/bootstrap/`; always dark (`data-bs-theme="dark"`) |
+| Build | none; `src/` is the extension root |
+| Dependencies | none besides the vendored Bootstrap; no npm |
 | Lint / format / tests / CI | none |
 | Localization | none, English only, texts hard-coded in HTML and JS |
 | Store listing | none (never published) |
 
 ## Repository
 
-- `extension/` is the extension root (manifest, popup, compiled scripts, Bootstrap, icons).
-- `src/` holds the TypeScript sources, `src/functions/` the shared helpers.
+- `src/` is the extension root: `manifest.json`, `popup.html`, `images/`, `bootstrap/`,
+  and `scripts/` with `background.js`, `content.js` and `popup.js`
+  and the shared helpers in `scripts/functions/`.
 - GitHub repository `damidhagor/PageSettingsBrowserExtension`
   (renamed from `RemoveDOMElementsBrowserExtension` and `PageSettingsChromeExtension`,
   which redirect).
@@ -61,12 +61,10 @@ A keyboard command loads the stored settings of the active tab's website and app
   Actions pinned by SHA, and a "Default" ruleset on `master`
   (pull requests only, no deletion or force push), so far without a required status check.
 - `AGENTS.md` holds the rules for agents and the overhaul process.
-- `package.json` states the license ISC, while `LICENSE` is MIT.
 - `.editorconfig` and `.gitattributes` are taken over from the sibling extension:
   LF line endings for all text files, UTF-8, 4 spaces (2 for JSON and YAML),
   lines up to 100 characters.
-  The existing code is not reformatted to match (for example `package.json` uses 4 spaces),
-  and `src/content.ts` and `src/functions/page.ts` are still stored with CRLF line endings.
+  The existing code is not reformatted to match (for example long lines in `src/scripts/`).
 - The icon is the Bootstrap Icon "columns-gap" in `#339AF0` (README), rasterized to PNG;
   there is no source file in the repo.
 
@@ -86,7 +84,7 @@ A keyboard command loads the stored settings of the active tab's website and app
 
 ## Behaviour
 
-### Settings model (`src/functions/settings.ts`, `src/functions/storage.ts`)
+### Settings model (`src/scripts/functions/settings.js`, `src/scripts/functions/storage.js`)
 
 - `PageSettings`: `zoomFactor` (1.0 = 100 %), `scrollX`, `scrollY` (pixels)
   and `elements` (a CSS selector or `null`).
@@ -96,7 +94,7 @@ A keyboard command loads the stored settings of the active tab's website and app
 - Export format: `{ "version": "1", "settings": { "<hostname>": PageSettings, ... } }`,
   pretty-printed JSON.
 
-### Popup (`src/popup.ts`, `extension/popup.html`)
+### Popup (`src/scripts/popup.js`, `src/popup.html`)
 
 1. On load: reads the active tab's hostname and loads its stored settings into the form
    (defaults if nothing is stored) and shows the hostname.
@@ -122,7 +120,7 @@ A keyboard command loads the stored settings of the active tab's website and app
    keeping others) and shows an `alert` on success.
 9. Fixed size 400 × 500 px; section titles are `<h6>` elements, not `<label>`s.
 
-### Content script (`src/content.ts`)
+### Content script (`src/scripts/content.js`)
 
 - Answers messages from the popup and the service worker:
   `GetStatus` (always `true`), `GetPageSettings` (current scroll position),
@@ -131,7 +129,7 @@ A keyboard command loads the stored settings of the active tab's website and app
   with an inline `display: none`, then scrolls `documentElement` and `body`.
 - Reading the scroll position takes the maximum of `documentElement`, `body` and `window`.
 
-### Service worker (`src/background.ts`)
+### Service worker (`src/scripts/background.js`)
 
 - On `tabs.onActivated` and every `tabs.onUpdated` event it sends `GetStatus`
   to the active tab and enables the toolbar button only if the content script answers.
@@ -141,43 +139,39 @@ A keyboard command loads the stored settings of the active tab's website and app
 
 Observed by code reading; not yet verified at runtime unless stated.
 
-1. **Committed build is stale**: `src/content.ts` rounds the scroll position (`Math.round`),
-   the committed `extension/scripts/content.js` does not
-   (verified by comparing the files of commit `db58ff8`).
-   The build output is committed and easy to forget to rebuild.
-2. **Settings are never applied automatically**: only Set in the popup or the
+1. **Settings are never applied automatically**: only Set in the popup or the
    `load-apply` command apply stored settings; reloading or revisiting a page loses them.
-3. **Per-tab zoom is reset on navigation** (stated in the `chrome.tabs` docs for the
+2. **Per-tab zoom is reset on navigation** (stated in the `chrome.tabs` docs for the
    `per-tab` zoom scope), so a zoom set by the extension does not survive following a link.
-4. **"Saved" without stored settings**: for a website without stored settings the popup
+3. **"Saved" without stored settings**: for a website without stored settings the popup
    loads the defaults and still shows "Saved".
-5. **Invalid selector**: `querySelectorAll` throws in the content script's message handler,
+4. **Invalid selector**: `querySelectorAll` throws in the content script's message handler,
    the popup gets no answer and shows no error.
-6. **Dynamic content**: elements matching the selector that appear after applying
+5. **Dynamic content**: elements matching the selector that appear after applying
    (for example overlays added later) are not hidden.
-7. **Toolbar button disabled where the content script is missing**: on pages opened before
+6. **Toolbar button disabled where the content script is missing**: on pages opened before
    the extension was installed or updated (until reloaded), and on non-web pages.
    The status check runs on every `tabs.onUpdated` event (several per page load).
-8. **Broad access**: the content script runs on every website and the `tabs` permission
+7. **Broad access**: the content script runs on every website and the `tabs` permission
    gives access to all tab URLs, which the store review and the install prompt will show.
-9. **Unused permission**: `downloads` is requested but never used.
-10. **Export is not a download**: it opens the JSON in a tab, the file name
-    `exported-page-settings.json` is lost.
-11. **Import**: entries are not validated before they are written to storage;
+8. **Unused permission**: `downloads` is requested but never used.
+9. **Export is not a download**: it opens the JSON in a tab, the file name
+   `exported-page-settings.json` is lost.
+10. **Import**: entries are not validated before they are written to storage;
     `importSettingsFromFile` resolves even after rejecting, and a failed import
     only logs to the console.
-12. **No input validation**: non-numeric zoom or scroll values become `NaN`
+11. **No input validation**: non-numeric zoom or scroll values become `NaN`
     and are applied and saved as they are.
-13. **`storage.sync` quotas** (about 100 KB in total, 8 KB per item, 512 items)
+12. **`storage.sync` quotas** (about 100 KB in total, 8 KB per item, 512 items)
     limit the number of websites and are not handled.
-14. **Dead code**: the popup's handlers for `GetSettingsFromPage` and `SetSettingsToPage`
+13. **Dead code**: the popup's handlers for `GetSettingsFromPage` and `SetSettingsToPage`
     (no sender), `setElementsStateToPage` and `isTabInfo` (checks fields `x` and `y`
-    that `TabInfo` does not have) are unused; `sendRuntimeMessage` is unused.
-15. **Logging**: many `console.log` calls in the service worker and content script,
+    that tab info objects do not have) are unused; `sendRuntimeMessage` is unused.
+14. **Logging**: many `console.log` calls in the service worker and content script,
     including on every page.
-16. **Bootstrap JS bundle** is loaded only for the two dropdown menus.
-17. **Theme**: the popup is always dark and does not follow the browser's theme.
-18. **Accessibility**: form fields have no associated labels,
+15. **Bootstrap JS bundle** is loaded only for the two dropdown menus.
+16. **Theme**: the popup is always dark and does not follow the browser's theme.
+17. **Accessibility**: form fields have no associated labels,
     the icon buttons and split toggles have no accessible names.
-19. **README** says "JQuery query string" for what is a CSS selector,
-    describes building with npm, and has no screenshots or store-listing text.
+18. **README** says "JQuery query string" for what is a CSS selector,
+    describes building with TypeScript and npm, and has no screenshots or store-listing text.

@@ -1,39 +1,24 @@
-interface PageSettings {
-    zoomFactor: number,
-    scrollX: number,
-    scrollY: number,
-    elements: string | null
-}
-
-interface VersionedPageSettings {
-    version: string,
-    settings: PageSettingsCollection
-}
-
-type PageSettingsCollection = { [key: string]: PageSettings };
-
-
-function isPageSettings(obj: any): obj is PageSettings {
+function isPageSettings(obj) {
     return "zoomFactor" in obj
         && "scrollX" in obj
         && "scrollY" in obj
         && "elements" in obj;
 }
 
-function isVersionedPageSettings(obj: any): obj is VersionedPageSettings {
+function isVersionedPageSettings(obj) {
     return "version" in obj
         && "settings" in obj;
 }
 
 
-async function exportSettingsToFile(): Promise<void> {
+async function exportSettingsToFile() {
     let settings = await loadAllSettingsFromStorage();
 
     let serialized = serializeSettings(settings);
     await downloadSerializedSettings("exported-page-settings.json", serialized);
 }
 
-function importSettingsFromFile(file: File): Promise<void> {
+function importSettingsFromFile(file) {
     return new Promise((resolve, reject) => {
         let reader = new FileReader();
 
@@ -59,19 +44,19 @@ function importSettingsFromFile(file: File): Promise<void> {
     });
 }
 
-async function downloadSerializedSettings(filename: string, settings: string): Promise<void> {
-    let settingsFile: File = new File([settings], filename, { type: "text/plain" });
-    let url: string = window.URL.createObjectURL(settingsFile);
+async function downloadSerializedSettings(filename, settings) {
+    let settingsFile = new File([settings], filename, { type: "text/plain" });
+    let url = window.URL.createObjectURL(settingsFile);
 
     await chrome.tabs.create({ url: url });
 }
 
-function serializeSettings(settings: PageSettingsCollection): string {
+function serializeSettings(settings) {
     return serializeSettingsV1(settings);
 }
 
-function serializeSettingsV1(settings: PageSettingsCollection): string {
-    let versionedSettings: VersionedPageSettings = {
+function serializeSettingsV1(settings) {
+    let versionedSettings = {
         version: "1",
         settings: settings
     };
@@ -79,8 +64,8 @@ function serializeSettingsV1(settings: PageSettingsCollection): string {
     return JSON.stringify(versionedSettings, null, 4);
 }
 
-function deserializeSettings(serializedSettings: string): PageSettingsCollection | null {
-    let versionedSettings: VersionedPageSettings = JSON.parse(serializedSettings);
+function deserializeSettings(serializedSettings) {
+    let versionedSettings = JSON.parse(serializedSettings);
 
     if (isVersionedPageSettings(versionedSettings)) {
         if (versionedSettings.version == "1")
@@ -90,10 +75,10 @@ function deserializeSettings(serializedSettings: string): PageSettingsCollection
     return null;
 }
 
-function deserializeSettingsV1(settings: VersionedPageSettings): PageSettingsCollection {
+function deserializeSettingsV1(settings) {
     return settings.settings;
 }
 
-function createDefaultPageSettings(): PageSettings {
+function createDefaultPageSettings() {
     return { zoomFactor: 1.0, scrollX: 0.0, scrollY: 0.0, elements: null };
 };

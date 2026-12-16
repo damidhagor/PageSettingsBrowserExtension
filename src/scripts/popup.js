@@ -1,55 +1,55 @@
 {
-    enum SettingsStatus {
-        Unsaved,
-        Saved,
-        Changed
-    }
+    const SettingsStatus = {
+        Unsaved: 0,
+        Saved: 1,
+        Changed: 2
+    };
 
-    let activeTabInfo: TabInfo | null = null;
-    let settings: PageSettings = createDefaultPageSettings();
-    let settingsStatus: SettingsStatus = SettingsStatus.Unsaved;
+    let activeTabInfo = null;
+    let settings = createDefaultPageSettings();
+    let settingsStatus = SettingsStatus.Unsaved;
 
-    let websiteTb: HTMLInputElement;
-    let zoomTb: HTMLInputElement;
-    let scrollXTb: HTMLInputElement;
-    let scrollYTb: HTMLInputElement;
-    let elementsQueryTb: HTMLInputElement;
-    let statusLbl: HTMLParagraphElement;
-    let loadBtn: HTMLButtonElement;
-    let saveBtn1: HTMLButtonElement;
-    let saveBtn2: HTMLButtonElement;
-    let clearBtn: HTMLButtonElement;
-    let getBtn: HTMLButtonElement;
-    let setBtn: HTMLButtonElement;
-    let resetBtn: HTMLButtonElement;
-    let backupBtn1: HTMLButtonElement;
-    let backupBtn2: HTMLButtonElement;
-    let restoreBtn: HTMLButtonElement;
-    let restoreInput: HTMLInputElement;
+    let websiteTb;
+    let zoomTb;
+    let scrollXTb;
+    let scrollYTb;
+    let elementsQueryTb;
+    let statusLbl;
+    let loadBtn;
+    let saveBtn1;
+    let saveBtn2;
+    let clearBtn;
+    let getBtn;
+    let setBtn;
+    let resetBtn;
+    let backupBtn1;
+    let backupBtn2;
+    let restoreBtn;
+    let restoreInput;
 
     document.addEventListener("DOMContentLoaded", async () => {
-        websiteTb = <HTMLInputElement>document.querySelector("#websiteLbl");
-        statusLbl = <HTMLParagraphElement>document.querySelector("#statusLbl");
-        (zoomTb = <HTMLInputElement>document.querySelector("#zoomTb"))?.addEventListener("input", tb_input);
-        (scrollXTb = <HTMLInputElement>document.querySelector("#scrollXTb"))?.addEventListener("input", tb_input);
-        (scrollYTb = <HTMLInputElement>document.querySelector("#scrollYTb"))?.addEventListener("input", tb_input);
-        (elementsQueryTb = <HTMLInputElement>document.querySelector("#elementsQueryTb"))?.addEventListener("input", tb_input);
-        (loadBtn = <HTMLButtonElement>document.querySelector("#loadBtn"))?.addEventListener("click", loadBtn_click);
-        (saveBtn1 = <HTMLButtonElement>document.querySelector("#saveBtn1"))?.addEventListener("click", saveBtn_click);
-        (saveBtn2 = <HTMLButtonElement>document.querySelector("#saveBtn2"))?.addEventListener("click", saveBtn_click);
-        (clearBtn = <HTMLButtonElement>document.querySelector("#clearBtn"))?.addEventListener("click", clearBtn_click);
-        (getBtn = <HTMLButtonElement>document.querySelector("#getBtn"))?.addEventListener("click", getBtn_click);
-        (setBtn = <HTMLButtonElement>document.querySelector("#setBtn"))?.addEventListener("click", setBtn_click);
-        (resetBtn = <HTMLButtonElement>document.querySelector("#resetBtn"))?.addEventListener("click", resetBtn_click);
-        (backupBtn1 = <HTMLButtonElement>document.querySelector("#backupBtn1"))?.addEventListener("click", backupBtn_click);
-        (backupBtn2 = <HTMLButtonElement>document.querySelector("#backupBtn2"))?.addEventListener("click", backupBtn_click);
-        (restoreBtn = <HTMLButtonElement>document.querySelector("#restoreBtn"))?.addEventListener("click", restoreBtn_click);
-        (restoreInput = <HTMLInputElement>document.querySelector("#restoreInput"))?.addEventListener("change", restoreInput_change);
+        websiteTb = document.querySelector("#websiteLbl");
+        statusLbl = document.querySelector("#statusLbl");
+        (zoomTb = document.querySelector("#zoomTb"))?.addEventListener("input", tb_input);
+        (scrollXTb = document.querySelector("#scrollXTb"))?.addEventListener("input", tb_input);
+        (scrollYTb = document.querySelector("#scrollYTb"))?.addEventListener("input", tb_input);
+        (elementsQueryTb = document.querySelector("#elementsQueryTb"))?.addEventListener("input", tb_input);
+        (loadBtn = document.querySelector("#loadBtn"))?.addEventListener("click", loadBtn_click);
+        (saveBtn1 = document.querySelector("#saveBtn1"))?.addEventListener("click", saveBtn_click);
+        (saveBtn2 = document.querySelector("#saveBtn2"))?.addEventListener("click", saveBtn_click);
+        (clearBtn = document.querySelector("#clearBtn"))?.addEventListener("click", clearBtn_click);
+        (getBtn = document.querySelector("#getBtn"))?.addEventListener("click", getBtn_click);
+        (setBtn = document.querySelector("#setBtn"))?.addEventListener("click", setBtn_click);
+        (resetBtn = document.querySelector("#resetBtn"))?.addEventListener("click", resetBtn_click);
+        (backupBtn1 = document.querySelector("#backupBtn1"))?.addEventListener("click", backupBtn_click);
+        (backupBtn2 = document.querySelector("#backupBtn2"))?.addEventListener("click", backupBtn_click);
+        (restoreBtn = document.querySelector("#restoreBtn"))?.addEventListener("click", restoreBtn_click);
+        (restoreInput = document.querySelector("#restoreInput"))?.addEventListener("change", restoreInput_change);
 
         chrome.runtime.onMessage.addListener(async (request, sender, sendResponse) => {
-            let result: any = false;
+            let result = false;
 
-            const message: Message = request;
+            const message = request;
             if (isMessage(message)) {
                 const topic = message.topic;
                 const payload = message.payload;
@@ -114,7 +114,7 @@
     // #endregion
 
 
-    async function loadSettings(): Promise<void> {
+    async function loadSettings() {
         activeTabInfo = await getActiveTabInfo();
         if (activeTabInfo !== null && activeTabInfo.host !== null) {
             settings = await loadSettingsFromStorage(activeTabInfo.host);
@@ -149,7 +149,7 @@
         }
     }
 
-    async function importSettings(): Promise<void> {
+    async function importSettings() {
         if (restoreInput.files !== null && restoreInput.files.length > 0) {
             let file = restoreInput.files[0];
             try {
@@ -162,7 +162,7 @@
     }
 
 
-    async function getFromPage(): Promise<void> {
+    async function getFromPage() {
         const activeTabId = await getActiveTabId();
         if (activeTabId !== null) {
             settings = await getSettingsFromPage(activeTabId);
@@ -170,7 +170,7 @@
         }
     }
 
-    async function setToPage(): Promise<void> {
+    async function setToPage() {
         getSettingsFromUI();
 
         const activeTabId = await getActiveTabId();
@@ -178,7 +178,7 @@
             await setSettingsToPage(activeTabId, settings);
     }
 
-    async function resetPage(): Promise<void> {
+    async function resetPage() {
         resetSettings();
         await setToPage();
     }

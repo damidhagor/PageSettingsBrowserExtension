@@ -1,4 +1,4 @@
-async function loadSettingsFromStorage(key: string): Promise<PageSettings> {
+async function loadSettingsFromStorage(key) {
     return new Promise((resolve, reject) => {
         chrome.storage.sync.get(key, (results) => {
             if (chrome.runtime.lastError) {
@@ -14,7 +14,7 @@ async function loadSettingsFromStorage(key: string): Promise<PageSettings> {
     });
 }
 
-function saveSettingsToStorage(key: string, settings: PageSettings) {
+function saveSettingsToStorage(key, settings) {
     try {
         if (isHostnameValid(key))
             chrome.storage.sync.set({ [key]: settings });
@@ -23,7 +23,7 @@ function saveSettingsToStorage(key: string, settings: PageSettings) {
     }
 }
 
-function clearSettingsFromStorage(key: string) {
+function clearSettingsFromStorage(key) {
     try {
         chrome.storage.sync.remove(key);
     } catch (error) {
@@ -31,7 +31,7 @@ function clearSettingsFromStorage(key: string) {
     }
 }
 
-async function loadAllSettingsFromStorage(): Promise<PageSettingsCollection> {
+async function loadAllSettingsFromStorage() {
     return new Promise((resolve, reject) => {
         chrome.storage.sync.get((results) => {
             if (chrome.runtime.lastError) {
@@ -39,11 +39,11 @@ async function loadAllSettingsFromStorage(): Promise<PageSettingsCollection> {
                 reject(chrome.runtime.lastError.message);
             }
 
-            let settings: PageSettingsCollection = {};
+            let settings = {};
             let keys = Object.keys(results).filter(key => isPageSettings(results[key]));
 
             keys.forEach(key => {
-                settings[key] = results[key] as PageSettings;
+                settings[key] = results[key];
             });
 
             resolve(settings);
@@ -51,7 +51,7 @@ async function loadAllSettingsFromStorage(): Promise<PageSettingsCollection> {
     });
 }
 
-function saveAllSettingsToStorage(settings: PageSettingsCollection) {
+function saveAllSettingsToStorage(settings) {
     try {
         chrome.storage.sync.set(settings);
     } catch (error) {

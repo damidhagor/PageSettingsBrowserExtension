@@ -4,7 +4,7 @@
     importScripts("functions/storage.js")
     importScripts("functions/settings.js")
     importScripts("functions/page.js")
-    
+
 
     chrome.commands.onCommand.addListener(async (command) => {
         console.log(`Command received: ${command}`);
@@ -22,7 +22,7 @@
     chrome.tabs.onUpdated.addListener(refreshActiveTabInfo);
 
 
-    async function refreshActiveTabInfo(): Promise<void> {
+    async function refreshActiveTabInfo() {
         const activeTabInfo = await getActiveTabInfo();
 
         console.log("Active tab changed: " + activeTabInfo?.id + ", " + activeTabInfo?.url);
@@ -31,11 +31,11 @@
     }
 
 
-    async function updateBrowserActionState(tabId: number | null): Promise<void> {
+    async function updateBrowserActionState(tabId) {
         if (tabId !== null) {
-            let result: boolean;
+            let result;
             try {
-                result = await sendTabMessage<boolean>(tabId, { topic: MessageTopics.GetStatus, payload: null }) ?? false;
+                result = await sendTabMessage(tabId, { topic: MessageTopics.GetStatus, payload: null }) ?? false;
             } catch (error) {
                 result = false;
             }

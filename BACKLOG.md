@@ -42,15 +42,20 @@ An entry is not a request: do not start on it unless asked.
 - Moving the maintainer's existing settings:
   an extension installed from the store has a different ID than the unpacked one,
   so its storage starts empty; importing an export is the way across.
+  The maintainer's settings are backed up as a version 1 export (2026-12-16).
 
 ### Project
 
 - Display name of the extension in the browser and the store (today "Page Settings").
 - Which of the sibling's decisions to adopt as they are, confirmed part by part
   when taking them over (`F:\OpenMultipleUrlsBrowserExtension\AGENTS.md`, see `AGENTS.md`):
-  Edge (primary) and Chrome only; plain HTML/CSS/JS with ES modules and no build step;
+  ES modules (see below);
   Biome; Playwright tests run in Docker; GitHub Actions CI; Dependabot;
   English and German; publishing on Edge Add-ons with a manual release workflow.
+- Script structure when the code is reworked: ES modules like the sibling
+  for the popup and the service worker (`"type": "module"` is documented),
+  while content scripts cannot be modules (the extension docs offer no such option);
+  how the content script then gets its helpers depends on the permission model.
 - Testing approach for what the sibling did not need:
   content script, zoom, storage and the service worker in end-to-end tests.
 
@@ -70,12 +75,19 @@ Possible new features, not decided; to be considered when the scope is discussed
   as in the sibling ("Lint and test", branch up to date before merging).
 - Once the scope is settled: revisit the GitHub description and topics.
 - Fix and cover the known issues in `CURRENT-STATE.md`.
-- Modernise the extension to current Chrome/Edge extension best practices
+- Modernise the extension to current Edge extension best practices
   (manifest fields, i18n, accessibility, permissions review).
+- Replace Bootstrap with own CSS (and the dropdown menus with own markup).
 - Follow the browser's light or dark theme.
 - Icon: an own SVG source rendered to the PNG sizes,
   replacing the rasterized Bootstrap Icon.
 - Store listing (description, search terms, screenshots, privacy disclosure:
   settings are stored in the browser and synced by it, nothing is sent elsewhere).
 - Rewrite `README.md` as repository documentation.
-- Clean up: `package.json` metadata, the committed build output.
+- At the end of the overhaul, keep this repository and the sibling extension aligned:
+  - in `AGENTS.md`, replace the line about the sibling as the guiding document
+    with a rule to keep the sibling's `AGENTS.md`, technologies and structure in mind,
+    so the two repositories do not drift apart unintentionally;
+  - send the sibling's session a message to add the same rule there
+    and to state there that it is an Edge extension,
+    without wording like "primary" or Chrome as a further browser.

@@ -10,7 +10,7 @@ Present proposed additions to the user; do not commit changes to this file witho
 
 ## Project
 
-"Page Settings" is a browser extension that stores and restores per-website page settings:
+"Page Settings" is a Microsoft Edge extension that stores and restores per-website page settings:
 zoom level, scroll position and elements to hide.
 What it does today is described in `CURRENT-STATE.md`.
 
@@ -27,12 +27,22 @@ following the sibling extension in `F:\OpenMultipleUrlsBrowserExtension`.
   Items of a plan that are left for later or need rework later become backlog items.
 - Both files are temporary: before the final merge,
   what is still relevant moves into `README.md` and this file, and both are deleted.
-- **First the framework, repository structure and infrastructure, then the code.**
-  Do not change the extension code (`src/`, `extension/`) until the user starts that phase,
-  not even for mechanical fixes such as line endings or formatting.
 - The sibling's `AGENTS.md` is the guiding document for tooling, conventions and processes.
   Take a part of it over into this file only in the change that implements that part,
   adapted to this repository; discuss deviations with the user first.
+
+## Extension code
+
+- `src/` is the extension root with everything that ships (manifest, HTML, JS, icons);
+  it is exactly what gets loaded unpacked.
+- **Plain HTML/CSS/JS, loaded directly by the browser.**
+  No build step, bundler, framework or TypeScript.
+- No type checking (no `@ts-check`, no type declaration packages);
+  JSDoc comments are fine as documentation.
+- The scripts are classic scripts sharing globals, not ES modules,
+  because the content script shares helpers with the popup and the service worker
+  and content scripts cannot be modules.
+  This is a straight port of the former TypeScript and changes when the code is reworked.
 
 ## Conventions
 

@@ -1,18 +1,21 @@
-var MessageTopics;
-(function (MessageTopics) {
+var MessageTopics = {
     // Messages to Content
-    MessageTopics[MessageTopics["GetStatus"] = 0] = "GetStatus";
-    MessageTopics[MessageTopics["SetElementsState"] = 1] = "SetElementsState";
-    MessageTopics[MessageTopics["GetPageSettings"] = 2] = "GetPageSettings";
-    MessageTopics[MessageTopics["SetPageSettings"] = 3] = "SetPageSettings";
+    GetStatus: 0,
+    SetElementsState: 1,
+    GetPageSettings: 2,
+    SetPageSettings: 3,
     // Messages to Popup
-    MessageTopics[MessageTopics["GetSettingsFromPage"] = 4] = "GetSettingsFromPage";
-    MessageTopics[MessageTopics["SetSettingsToPage"] = 5] = "SetSettingsToPage";
-})(MessageTopics || (MessageTopics = {}));
+    GetSettingsFromPage: 4,
+    SetSettingsToPage: 5
+};
+
 function isMessage(obj) {
     return "topic" in obj
         && "payload" in obj;
 }
+
+
+
 function sendTabMessage(tabId, message) {
     return new Promise((resolve, reject) => {
         chrome.tabs.sendMessage(tabId, message, response => {
@@ -24,12 +27,14 @@ function sendTabMessage(tabId, message) {
         });
     });
 }
+
 function sendRuntimeMessage(message) {
     return new Promise((resolve, reject) => {
         chrome.runtime.sendMessage(message, response => {
             if (chrome.runtime.lastError) {
                 console.error(`Error sending message to runtime: ${chrome.runtime.lastError.message}`);
             }
+
             response ? resolve(response) : reject();
         });
     });
