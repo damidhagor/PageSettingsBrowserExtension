@@ -47,6 +47,7 @@ A keyboard command loads the stored settings of the active tab's website and app
 | Lint / format | Biome (npm, run in Docker), see `AGENTS.md` |
 | Tests | Playwright (npm, run in Docker), see `AGENTS.md`; only a placeholder test that opens the popup |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint and tests on pull requests and pushes to `master` |
+| Dependency updates | Dependabot (`.github/dependabot.yml`), monthly; not active before the final merge |
 | Localization | none, English only, texts hard-coded in HTML and JS |
 | Store listing | none (never published) |
 
@@ -70,6 +71,8 @@ A keyboard command loads the stored settings of the active tab's website and app
   lines up to 100 characters.
 - `Dockerfile`, `package.json`, `biome.json`, `tests/` and `.github/workflows/ci.yml`
   set up Biome, Playwright and CI as in the sibling extension.
+- `.github/dependabot.yml` is the sibling's Dependabot configuration;
+  Dependabot reads it from `master` only, so its version updates start with the final merge.
 - The icon is the Bootstrap Icon "columns-gap" in `#339AF0` (README), rasterized to PNG;
   there is no source file in the repo.
 

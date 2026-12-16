@@ -53,7 +53,8 @@ following the sibling extension in `F:\OpenMultipleUrlsBrowserExtension`.
 - `biome.json`, `.editorconfig` and `.gitattributes` configure formatting, linting and line endings.
 - `Dockerfile` only names the Playwright image (tag and digest) for lint and tests,
   locally and in CI.
-- `.github/workflows/` holds the GitHub Actions workflows.
+- `.github/workflows/` holds the GitHub Actions workflows,
+  `.github/dependabot.yml` configures Dependabot.
 
 ## Development environment
 
@@ -134,6 +135,21 @@ Its "Lint and test" check is required to merge into `master`.
 - A new workflow or a change to one is tested in its pull request:
   `pull_request` runs the workflow file of the pull request's merge commit.
   Triggers such as `workflow_dispatch` and `schedule` only work once the workflow is on `master`.
+
+## Dependency updates
+
+**Dependabot** opens one pull request per month with all updates
+(npm dev dependencies, the image in `Dockerfile` and the GitHub Actions),
+taking only releases at least 7 days old.
+
+- It reads `.github/dependabot.yml` from `master` only.
+- `Dockerfile` is a workaround: Dependabot cannot update a workflow's `container:` image
+  (its `github-actions` ecosystem reads only `uses:`,
+  its `docker` ecosystem only Dockerfiles and Kubernetes YAML).
+  When working on dependencies or CI, check whether Dependabot supports `container:` images
+  by now (its changelog, and dependabot-core issue #17153 for the related `services:`);
+  once it does, move the image back into `ci.yml`
+  and remove `Dockerfile`, the "Read image" job and the build in the local command.
 
 ## CI security rules
 
