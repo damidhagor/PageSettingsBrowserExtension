@@ -45,8 +45,8 @@ A keyboard command loads the stored settings of the active tab's website and app
 | Build | none; `src/` is the extension root |
 | Dependencies | none at runtime besides the vendored Bootstrap; dev tooling via npm in Docker (see `AGENTS.md`) |
 | Lint / format | Biome (npm, run in Docker), see `AGENTS.md` |
-| Tests | none |
-| CI | GitHub Actions (`.github/workflows/ci.yml`): lint on pull requests and pushes to `master` |
+| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; only a placeholder test that opens the popup |
+| CI | GitHub Actions (`.github/workflows/ci.yml`): lint and tests on pull requests and pushes to `master` |
 | Localization | none, English only, texts hard-coded in HTML and JS |
 | Store listing | none (never published) |
 
@@ -68,8 +68,8 @@ A keyboard command loads the stored settings of the active tab's website and app
 - `.editorconfig` and `.gitattributes` are taken over from the sibling extension:
   LF line endings for all text files, UTF-8, 4 spaces (2 for JSON and YAML),
   lines up to 100 characters.
-- `Dockerfile`, `package.json`, `biome.json` and `.github/workflows/ci.yml`
-  set up Biome and CI as in the sibling extension.
+- `Dockerfile`, `package.json`, `biome.json`, `tests/` and `.github/workflows/ci.yml`
+  set up Biome, Playwright and CI as in the sibling extension.
 - The icon is the Bootstrap Icon "columns-gap" in `#339AF0` (README), rasterized to PNG;
   there is no source file in the repo.
 

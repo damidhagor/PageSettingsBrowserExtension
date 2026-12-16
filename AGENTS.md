@@ -47,19 +47,22 @@ following the sibling extension in `F:\OpenMultipleUrlsBrowserExtension`.
 ## Repository layout
 
 - `src/` is the extension (see "Extension code").
+- `tests/` holds the Playwright specs, their fixtures and `playwright.config.js`.
+  Tests live outside `src/`, so they never ship.
 - `package.json` and `package-lock.json` at the root are dev tooling only and never shipped.
 - `biome.json`, `.editorconfig` and `.gitattributes` configure formatting, linting and line endings.
-- `Dockerfile` only names the Playwright image (tag and digest) the dev tools run in,
+- `Dockerfile` only names the Playwright image (tag and digest) for lint and tests,
   locally and in CI.
 - `.github/workflows/` holds the GitHub Actions workflows.
 
 ## Development environment
 
 - **Node, npm and all dev tools run only in Docker**, in the official Playwright image
-  named in `Dockerfile`, the same image as in the sibling extension.
+  named in `Dockerfile`, of the same version as `@playwright/test`
+  and the same image as in the sibling extension.
   Never install them on the dev machine; no editor/IDE integration.
-- The root `package.json` (private) has exactly one dev dependency pinned to an exact version,
-  `@biomejs/biome`, plus `package-lock.json`.
+- The root `package.json` (private) has exactly two dev dependencies pinned to exact versions,
+  `@playwright/test` and `@biomejs/biome`, plus `package-lock.json`.
   Adding any other package needs discussion first.
 - `node_modules` lives in an anonymous container volume and never reaches the host
   (Docker leaves an empty, gitignored `node_modules` mount folder).
@@ -68,15 +71,31 @@ following the sibling extension in `F:\OpenMultipleUrlsBrowserExtension`.
   Run that command detached (in the background):
   started from a normal agent shell command, Docker Desktop stops again when the command ends.
 
-Run lint from the repo root (PowerShell):
+Run lint and tests from the repo root (PowerShell):
 
 ```powershell
 docker run --rm -v "${PWD}:/work" -v /work/node_modules -w /work `
   -e NPM_CONFIG_UPDATE_NOTIFIER=false (Get-Content Dockerfile | docker build -q -) `
-  sh -c "npm ci --ignore-scripts --no-audit --no-fund --loglevel=error && npm run lint"
+  sh -c "npm ci --ignore-scripts --no-audit --no-fund --loglevel=error && npm run lint && npm test"
 ```
 
-To apply lint and format fixes, replace `npm run lint` with `npm run lint -- --write`.
+To apply lint and format fixes, replace `npm run lint && npm test` with `npm run lint -- --write`.
+
+When bumping Playwright by hand, change `@playwright/test` and the image in `Dockerfile`
+(tag and digest) to the same version.
+
+## Testing
+
+- **Playwright** runs all tests in one test run;
+  end-to-end tests load `src/` as an unpacked extension in Playwright's bundled Chromium
+  (fixture in `tests/extension.js`).
+- Tests pin down the extension's current state, including what the rules in this file require.
+  Any change of that state makes them fail, so it is noticed and made deliberately.
+  Not everything a test checks is a rule.
+- Known bugs are covered by tests marked `test.fail()` that state the intended behaviour;
+  remove the marker when fixing the bug.
+- Branded Edge and Chrome cannot load extensions under automation,
+  so they need a manual smoke test before releases.
 
 ## Linting and formatting
 
@@ -94,19 +113,24 @@ and off by default; a Biome update can therefore change how HTML is formatted.
   The override goes away when the scripts become modules.
 
 Errors fail lint and CI; warnings do not, but they are never accepted silently.
-Raise every warning from any tool (lint, npm, CI) with the user, new or pre-existing,
+Raise every warning from any tool (lint, tests, npm, CI) with the user, new or pre-existing,
 and fix it by default.
 
 ## CI
 
 **GitHub Actions**, `.github/workflows/ci.yml`,
 runs on every pull request and on every push to `master`.
+Its "Lint and test" check is required to merge into `master`.
 
 - The "Read image" job reads the image from `Dockerfile`;
-  the "Lint and test" job runs lint in it (tests follow).
+  the "Lint and test" job runs lint and tests in it.
   "Lint and test" also runs, and fails, when "Read image" fails,
   because a skipped required check counts as passed.
+  The test step also runs when lint fails.
 - Lint uses `biome ci`, which reports problems as annotations on the pull request.
+- With `CI` set, Playwright adds the `github` reporter (annotations) and an HTML report
+  and keeps traces of failed tests;
+  on failure, the report and traces are uploaded as the `playwright-report` artifact.
 - A new workflow or a change to one is tested in its pull request:
   `pull_request` runs the workflow file of the pull request's merge commit.
   Triggers such as `workflow_dispatch` and `schedule` only work once the workflow is on `master`.
@@ -115,7 +139,7 @@ runs on every pull request and on every push to `master`.
 
 These apply to every CI workflow.
 
-- The lint job has no secrets, `permissions: contents: read`
+- The lint and test job has no secrets, `permissions: contents: read`
   and `persist-credentials: false`.
 - Pin versions and GitHub Actions by commit SHA, install npm dependencies with `--ignore-scripts`.
 

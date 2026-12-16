@@ -50,7 +50,7 @@ An entry is not a request: do not start on it unless asked.
 - Which of the sibling's decisions to adopt as they are, confirmed part by part
   when taking them over (`F:\OpenMultipleUrlsBrowserExtension\AGENTS.md`, see `AGENTS.md`):
   ES modules (see below);
-  Playwright tests; Dependabot;
+  Dependabot;
   English and German; publishing on Edge Add-ons with a manual release workflow.
 - Script structure when the code is reworked: ES modules like the sibling
   for the popup and the service worker (`"type": "module"` is documented),
