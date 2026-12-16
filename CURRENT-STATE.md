@@ -190,7 +190,14 @@ Observed by code reading; not yet verified at runtime unless stated.
     limit the number of websites and are not handled.
 13. **Dead code**: the popup's handlers for `GetSettingsFromPage` and `SetSettingsToPage`
     (no sender), `setElementsStateToPage` and `isTabInfo` (checks fields `x` and `y`
-    that tab info objects do not have) are unused; `sendRuntimeMessage` is unused.
+    that tab info objects do not have) are unused; `sendRuntimeMessage` is unused;
+    the status label's `else` branch is unreachable.
+    Fallbacks that never apply (`?? createDefaultPageSettings()` and `?? false`
+    after `sendTabMessage`, which rejects on falsy answers; `settings ??` in the content script)
+    and redundant checks (`isString` after `isHostnameValid`, the outer `try` in `createTabInfo`).
+    Each context loads whole shared scripts it mostly does not use:
+    the content script and the service worker load the import and export code,
+    which uses `FileReader` and `window` that a service worker does not have.
 14. **Logging**: many `console.log` calls in the service worker and content script,
     including on every page.
 15. **Accessibility**: form fields have no associated labels,
