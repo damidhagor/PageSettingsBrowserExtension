@@ -3,7 +3,7 @@
 > **Temporary document** for the overhaul, deleted together with `CURRENT-STATE.md`
 > when the overhaul is finished.
 
-Open decisions and remaining work of the overhaul.
+Open decisions, feature ideas and remaining work of the overhaul.
 Add items when such work comes up, remove them when done or dropped
 (the git history keeps the record).
 An entry is not a request: do not start on it unless asked.
@@ -36,8 +36,7 @@ An entry is not a request: do not start on it unless asked.
 - Permission model: a content script on every website and the `tabs` permission (today),
   versus `activeTab` with `scripting` on demand,
   or optional host permissions granted per website (needed for applying automatically).
-- Storage: `storage.sync` (today, synced, about 100 KB) or `storage.local`;
-  a versioned settings format with migration (the plan from `to-do.txt`).
+- Storage: `storage.sync` (today, synced, about 100 KB) or `storage.local`.
 - Export and import: a real file download, validation, error messages,
   and whether the version 1 export format stays importable.
 - Moving the maintainer's existing settings:
@@ -55,6 +54,16 @@ An entry is not a request: do not start on it unless asked.
 - Testing approach for what the sibling did not need:
   content script, zoom, storage and the service worker in end-to-end tests.
 
+## Feature ideas
+
+Possible new features, not decided; to be considered when the scope is discussed.
+
+- Settings rework (planned in 2021):
+  - a version 2 settings type;
+  - store the settings together with their version;
+  - upgrade stored settings to the current version when they are read or written;
+  - export and import the settings directly from and to storage.
+
 ## Work
 
 - Once CI exists: add its check as a required status check to the "Default" ruleset,
@@ -69,5 +78,4 @@ An entry is not a request: do not start on it unless asked.
 - Store listing (description, search terms, screenshots, privacy disclosure:
   settings are stored in the browser and synced by it, nothing is sent elsewhere).
 - Rewrite `README.md` as repository documentation.
-- Clean up: `package.json` metadata, `to-do.txt` (folded into this backlog),
-  the committed build output.
+- Clean up: `package.json` metadata, the committed build output.

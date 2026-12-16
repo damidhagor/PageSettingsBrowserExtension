@@ -23,7 +23,7 @@ following the sibling extension in `F:\OpenMultipleUrlsBrowserExtension`.
 - `CURRENT-STATE.md` describes the repository and the extension as they are now;
   whenever a change affects something listed there (fixes an issue, changes tooling,
   manifest or behaviour), update it in the same change.
-- `BACKLOG.md` holds the open decisions and the remaining work.
+- `BACKLOG.md` holds the open decisions, feature ideas and the remaining work.
   Items of a plan that are left for later or need rework later become backlog items.
 - Both files are temporary: before the final merge,
   what is still relevant moves into `README.md` and this file, and both are deleted.
@@ -44,7 +44,7 @@ following the sibling extension in `F:\OpenMultipleUrlsBrowserExtension`.
   so lines stay under about 100 characters (tables, links and code excepted).
 - Readmes and docs describe the current state only; history and rationale belong in git history.
 - Each fact has one home: rules in this file, the current state in `CURRENT-STATE.md`,
-  open decisions and work in `BACKLOG.md`, nothing repeated in code comments or other files.
+  open decisions, ideas and work in `BACKLOG.md`, nothing repeated in code comments or other files.
 
 ## Rules for agents
 

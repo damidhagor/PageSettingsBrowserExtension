@@ -62,7 +62,6 @@ A keyboard command loads the stored settings of the active tab's website and app
   (pull requests only, no deletion or force push), so far without a required status check.
 - `AGENTS.md` holds the rules for agents and the overhaul process.
 - `package.json` states the license ISC, while `LICENSE` is MIT.
-- `to-do.txt` lists a planned settings rework (versioned settings type, migration on read/write).
 - `.editorconfig` and `.gitattributes` are taken over from the sibling extension:
   LF line endings for all text files, UTF-8, 4 spaces (2 for JSON and YAML),
   lines up to 100 characters.
