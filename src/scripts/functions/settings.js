@@ -10,7 +10,16 @@ async function exportSettingsToFile() {
     const settings = await loadAllSettingsFromStorage();
 
     const serialized = serializeSettings(settings);
-    await downloadSerializedSettings("exported-page-settings.json", serialized);
+    const filename = `page-settings-export-${createTimestamp(new Date())}.json`;
+    downloadSerializedSettings(filename, serialized);
+}
+
+// Local time as YYYY-MM-DD-HHmmss, usable in file names.
+function createTimestamp(date) {
+    const pad = (value) => String(value).padStart(2, "0");
+    const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+    return `${day}-${time}`;
 }
 
 function importSettingsFromFile(file) {
@@ -41,11 +50,15 @@ function importSettingsFromFile(file) {
     });
 }
 
-async function downloadSerializedSettings(filename, settings) {
-    const settingsFile = new File([settings], filename, { type: "text/plain" });
-    const url = window.URL.createObjectURL(settingsFile);
+function downloadSerializedSettings(filename, settings) {
+    const url = URL.createObjectURL(new Blob([settings], { type: "application/json" }));
 
-    await chrome.tabs.create({ url: url });
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url));
 }
 
 function serializeSettings(settings) {

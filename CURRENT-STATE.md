@@ -58,7 +58,7 @@ This use case explains the current behaviour, which is intended:
 | Build | none; `src/` is the extension root |
 | Dependencies | none at runtime; dev tooling via npm in Docker (see `AGENTS.md`) |
 | Lint / format | Biome (npm, run in Docker), see `AGENTS.md` |
-| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; only a placeholder test that opens the popup |
+| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; a placeholder test that opens the popup and a test of the export |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint and tests on pull requests and pushes to `master` |
 | Dependency updates | Dependabot (`.github/dependabot.yml`), monthly; not active before the final merge |
 | Localization | none, English only, texts hard-coded in HTML and JS |
@@ -136,7 +136,8 @@ This use case explains the current behaviour, which is intended:
    **Clear stored settings** removes them from storage and resets the form
    (the page is not changed).
 8. Backup split button (download icon): the main button and **Export all settings**
-   open the export JSON as a `blob:` URL in a new tab (no file download);
+   download all stored settings as `page-settings-export-<YYYY-MM-DD-HHmmss>.json`
+   (local time);
    **Import all settings** opens a file picker, reads a version 1 file,
    writes all its entries into storage (overwriting entries with the same hostname,
    keeping others) and shows an `alert` on success.
@@ -177,18 +178,16 @@ Observed by code reading; not yet verified at runtime unless stated.
 7. **Broad access**: the content script runs on every website and the `tabs` permission
    gives access to all tab URLs, which the store review and the install prompt will show.
 8. **Unused permission**: `downloads` is requested but never used.
-9. **Export is not a download**: it opens the JSON in a tab, the file name
-   `exported-page-settings.json` is lost.
-10. **Import**: entries are not validated before they are written to storage;
-    `importSettingsFromFile` resolves even after rejecting, and a failed import
-    only logs to the console.
-11. **No input validation**: non-numeric zoom or scroll values become `NaN`
+9. **Import**: entries are not validated before they are written to storage;
+   `importSettingsFromFile` resolves even after rejecting, and a failed import
+   only logs to the console.
+10. **No input validation**: non-numeric zoom or scroll values become `NaN`
     and are applied and saved as they are.
     The loose `==`/`!=` comparisons in `popup.js` and `settings.js` that rely on this
     are marked with `biome-ignore` until values are validated.
-12. **`storage.sync` quotas** (about 100 KB in total, 8 KB per item, 512 items)
+11. **`storage.sync` quotas** (about 100 KB in total, 8 KB per item, 512 items)
     limit the number of websites and are not handled.
-13. **Dead code**: the popup's handlers for `GetSettingsFromPage` and `SetSettingsToPage`
+12. **Dead code**: the popup's handlers for `GetSettingsFromPage` and `SetSettingsToPage`
     (no sender), `setElementsStateToPage` and `isTabInfo` (checks fields `x` and `y`
     that tab info objects do not have) are unused; `sendRuntimeMessage` is unused;
     the status label's `else` branch is unreachable.
@@ -198,9 +197,9 @@ Observed by code reading; not yet verified at runtime unless stated.
     Each context loads whole shared scripts it mostly does not use:
     the content script and the service worker load the import and export code,
     which uses `FileReader` and `window` that a service worker does not have.
-14. **Logging**: many `console.log` calls in the service worker and content script,
+13. **Logging**: many `console.log` calls in the service worker and content script,
     including on every page.
-15. **Accessibility**: form fields have no associated labels,
+14. **Accessibility**: form fields have no associated labels,
     the icon buttons and split toggles have no accessible names.
-16. **README** says "JQuery query string" for what is a CSS selector,
+15. **README** says "JQuery query string" for what is a CSS selector,
     describes building with TypeScript and npm, and has no screenshots or store-listing text.
