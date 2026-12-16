@@ -41,9 +41,9 @@ A keyboard command loads the stored settings of the active tab's website and app
 | --- | --- |
 | Manifest | V3, version `1.0.0` (the first public version), name "Page Settings" |
 | Language | JavaScript as classic scripts sharing globals (no ES modules), loaded directly by the browser; no type checking |
-| UI | Bootstrap 5.3.2 (CSS and bundle JS) and Bootstrap Icons 1.11.2, vendored in `src/bootstrap/`; always dark (`data-bs-theme="dark"`) |
+| UI | own CSS in `src/popup.css` with the look of Bootstrap 5.3, following the browser's light or dark theme; menus with the Popover API and CSS anchor positioning; inline SVG icons from Bootstrap Icons |
 | Build | none; `src/` is the extension root |
-| Dependencies | none at runtime besides the vendored Bootstrap; dev tooling via npm in Docker (see `AGENTS.md`) |
+| Dependencies | none at runtime; dev tooling via npm in Docker (see `AGENTS.md`) |
 | Lint / format | Biome (npm, run in Docker), see `AGENTS.md` |
 | Tests | Playwright (npm, run in Docker), see `AGENTS.md`; only a placeholder test that opens the popup |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint and tests on pull requests and pushes to `master` |
@@ -54,7 +54,7 @@ A keyboard command loads the stored settings of the active tab's website and app
 
 ## Repository
 
-- `src/` is the extension root: `manifest.json`, `popup.html`, `images/`, `bootstrap/`,
+- `src/` is the extension root: `manifest.json`, `popup.html`, `popup.css`, `images/`,
   and `scripts/` with `background.js`, `content.js` and `popup.js`
   and the shared helpers in `scripts/functions/`.
 - GitHub repository `damidhagor/PageSettingsBrowserExtension`
@@ -180,9 +180,7 @@ Observed by code reading; not yet verified at runtime unless stated.
     that tab info objects do not have) are unused; `sendRuntimeMessage` is unused.
 14. **Logging**: many `console.log` calls in the service worker and content script,
     including on every page.
-15. **Bootstrap JS bundle** is loaded only for the two dropdown menus.
-16. **Theme**: the popup is always dark and does not follow the browser's theme.
-17. **Accessibility**: form fields have no associated labels,
+15. **Accessibility**: form fields have no associated labels,
     the icon buttons and split toggles have no accessible names.
-18. **README** says "JQuery query string" for what is a CSS selector,
+16. **README** says "JQuery query string" for what is a CSS selector,
     describes building with TypeScript and npm, and has no screenshots or store-listing text.

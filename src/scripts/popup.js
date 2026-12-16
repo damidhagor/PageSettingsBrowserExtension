@@ -251,16 +251,16 @@
         else if (saved && !changed) settingsStatus = SettingsStatus.Saved;
         else settingsStatus = SettingsStatus.Unsaved;
 
-        statusLbl.classList.remove("text-bg-danger", "text-bg-success", "text-bg-warning");
+        statusLbl.classList.remove("unsaved", "saved", "changed");
 
         if (settingsStatus === SettingsStatus.Unsaved) {
-            statusLbl.classList.add("text-bg-danger");
+            statusLbl.classList.add("unsaved");
             statusLbl.textContent = "Unsaved";
         } else if (settingsStatus === SettingsStatus.Saved) {
-            statusLbl.classList.add("text-bg-success");
+            statusLbl.classList.add("saved");
             statusLbl.textContent = "Saved";
         } else if (settingsStatus === SettingsStatus.Changed) {
-            statusLbl.classList.add("text-bg-warning");
+            statusLbl.classList.add("changed");
             statusLbl.textContent = "Changed";
         } else {
             statusLbl.textContent = "";

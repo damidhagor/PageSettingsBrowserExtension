@@ -78,8 +78,6 @@ Possible new features, not decided; to be considered when the scope is discussed
 - Fix and cover the known issues in `CURRENT-STATE.md`.
 - Modernise the extension to current Edge extension best practices
   (manifest fields, i18n, accessibility, permissions review).
-- Replace Bootstrap with own CSS (and the dropdown menus with own markup).
-- Follow the browser's light or dark theme.
 - Icon: an own SVG source rendered to the PNG sizes,
   replacing the rasterized Bootstrap Icon.
 - Store listing (description, search terms, screenshots, privacy disclosure:

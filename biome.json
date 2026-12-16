@@ -5,7 +5,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**", "!src/bootstrap", "tests/**", "biome.json", "package.json"],
+    "includes": ["src/**", "tests/**", "biome.json", "package.json"],
     "ignoreUnknown": true
   },
   "formatter": {

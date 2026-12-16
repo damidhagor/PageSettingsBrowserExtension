@@ -36,13 +36,16 @@ following the sibling extension in `F:\OpenMultipleUrlsBrowserExtension`.
 - `src/` is the extension root with everything that ships (manifest, HTML, JS, icons);
   it is exactly what gets loaded unpacked.
 - **Plain HTML/CSS/JS, loaded directly by the browser.**
-  No build step, bundler, framework or TypeScript.
+  No build step, bundler, framework or TypeScript, and no runtime dependencies.
 - No type checking (no `@ts-check`, no type declaration packages);
   JSDoc comments are fine as documentation.
 - The scripts are classic scripts sharing globals, not ES modules,
   because the content script shares helpers with the popup and the service worker
   and content scripts cannot be modules.
   This is a straight port of the former TypeScript and changes when the code is reworked.
+- The popup follows the browser's light or dark theme:
+  every color that differs between them is a variable in `:root` of `src/popup.css`,
+  defined with `light-dark()`; rules use only these variables.
 
 ## Repository layout
 
@@ -107,7 +110,6 @@ change both together.
 HTML formatting is enabled in `biome.json`, as Biome's HTML formatter is experimental
 and off by default; a Biome update can therefore change how HTML is formatted.
 
-- The vendored Bootstrap in `src/bootstrap/` is excluded.
 - `noUnusedVariables` is off for `src/scripts/functions/`:
   Biome checks each file as a module and cannot see that the classic scripts
   use each other's functions, so it reports every helper there as unused.
