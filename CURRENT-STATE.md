@@ -62,8 +62,11 @@ A keyboard command loads the stored settings of the active tab's website and app
   (pull requests only, no deletion or force push), so far without a required status check.
 - `package.json` states the license ISC, while `LICENSE` is MIT.
 - `to-do.txt` lists a planned settings rework (versioned settings type, migration on read/write).
-- No `.editorconfig` or `.gitattributes`; three tracked text files are stored with CRLF line endings
-  (`.gitignore`, `src/content.ts`, `src/functions/page.ts`), the others with LF.
+- `.editorconfig` and `.gitattributes` are taken over from the sibling extension:
+  LF line endings for all text files, UTF-8, 4 spaces (2 for JSON and YAML),
+  lines up to 100 characters.
+  The existing code is not reformatted to match (for example `package.json` uses 4 spaces),
+  and `src/content.ts` and `src/functions/page.ts` are still stored with CRLF line endings.
 - The icon is the Bootstrap Icon "columns-gap" in `#339AF0` (README), rasterized to PNG;
   there is no source file in the repo.
 
