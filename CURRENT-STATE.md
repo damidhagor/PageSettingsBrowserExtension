@@ -63,7 +63,7 @@ This use case explains the current behaviour, which is intended:
 | Build | none; `src/` is the extension root |
 | Dependencies | none at runtime; dev tooling via npm in Docker (see `AGENTS.md`) |
 | Lint / format | Biome (npm, run in Docker), see `AGENTS.md` |
-| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; tests of opening the popup, the export, the blocked view, the keyboard command, and Set, Get and Reset on test pages (`tests/page.spec.js`), storing, loading, clearing and the status badge (`tests/storage.spec.js`); more to follow |
+| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; tests of opening the popup, the export, the keyboard command, and Set, Get and Reset on test pages (`tests/page.spec.js`), storing, loading, clearing and the status badge (`tests/storage.spec.js`), the blocked view (`tests/blocked.spec.js`); more to follow |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint and tests on pull requests and pushes to `master` |
 | Dependency updates | Dependabot (`.github/dependabot.yml`), monthly; not active before the final merge |
 | Localization | none, English only, texts hard-coded in HTML and JS |
@@ -128,6 +128,9 @@ This use case explains the current behaviour, which is intended:
    If not (browser pages such as `edge://`, the extension stores, policy-blocked pages),
    it shows "This page does not allow changes by extensions" and disables the form,
    Get, Set, Reset and the save split button; the backup split button stays usable.
+   On pages whose URL it may not read (browser pages, `about:blank`) the website shows "unknown";
+   source views (`view-source:`) can be scripted and are not blocked
+   (both verified at runtime; only the first is covered by tests).
 2. Form fields: zoom in percent, scroll X and Y in pixels, and a textarea for the selector.
    Values are parsed with `parseFloat`; a value that is not a number shows as `-`.
 3. Status badge: "Saved" (green), "Changed" (yellow) once a field differs from the loaded

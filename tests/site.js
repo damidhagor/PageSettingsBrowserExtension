@@ -42,7 +42,7 @@ export async function openPopup(context, popupUrl, page) {
     const popup = await context.newPage();
     await page.bringToFront();
     await popup.goto(popupUrl);
-    await expect(popup.locator("#websiteLbl")).not.toHaveValue("");
+    await expect(popup.locator("#zoomTb")).not.toHaveValue("");
     return popup;
 }
 
