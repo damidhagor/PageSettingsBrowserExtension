@@ -51,6 +51,9 @@ An entry is not a request: do not start on it unless asked.
   and the values come from the page, not from typing.
 - What settings belong to: hostname (today), origin, or URL path patterns;
   whether `www.` and subdomains share settings.
+  To explore: grouping a site's subdomains (`www.`, `m.`, `video.`) needs its registrable domain,
+  for which no extension API is known (to check);
+  options are bundling the Public Suffix List or a simpler rule such as only stripping `www.`.
 - Keyboard commands: keep `load-apply`, give it a suggested shortcut, add others.
 - Incognito: `spanning` (today) or `split`; incognito must stay supported.
   Both share the stored settings (`chrome.storage.sync` and `.local` are shared
@@ -58,7 +61,7 @@ An entry is not a request: do not start on it unless asked.
 - Popup design: what the Get, Set, Reset, save and backup actions become,
   and how status and errors are shown,
   with a reworked "dirty" status and wording for the status badge
-  (today "Saved" also means "nothing stored and nothing changed"),
+  (today's logic: known issue "Status badge logic" in `CURRENT-STATE.md`),
   including pages that do not allow changes (today a provisional blocked view).
 
 ### Permissions and data
@@ -69,6 +72,7 @@ An entry is not a request: do not start on it unless asked.
   and fit the new mechanisms (maximize element and the additional ones);
   versioning and upgrading stored settings (see the settings rework under feature ideas);
   the `storage.sync` quotas (known issue in `CURRENT-STATE.md`).
+  The rewrite comes with fresh tests; `tests/storage.spec.js` only pins today's behaviour.
 - Import and export mechanism, to be rewritten completely and discussed as a whole:
   what it is for next to synced storage (backup, moving between browsers or profiles);
   the file format and whether the version 1 export format stays importable;

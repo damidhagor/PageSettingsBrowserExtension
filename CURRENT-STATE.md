@@ -63,7 +63,7 @@ This use case explains the current behaviour, which is intended:
 | Build | none; `src/` is the extension root |
 | Dependencies | none at runtime; dev tooling via npm in Docker (see `AGENTS.md`) |
 | Lint / format | Biome (npm, run in Docker), see `AGENTS.md` |
-| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; tests of opening the popup, the export, the blocked view, the keyboard command, and Set, Get and Reset on test pages (`tests/page.spec.js`, more to follow) |
+| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; tests of opening the popup, the export, the blocked view, the keyboard command, and Set, Get and Reset on test pages (`tests/page.spec.js`), storing, loading, clearing and the status badge (`tests/storage.spec.js`); more to follow |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint and tests on pull requests and pushes to `master` |
 | Dependency updates | Dependabot (`.github/dependabot.yml`), monthly; not active before the final merge |
 | Localization | none, English only, texts hard-coded in HTML and JS |
@@ -174,9 +174,14 @@ This use case explains the current behaviour, which is intended:
 
 Observed by code reading; not yet verified at runtime unless stated.
 
-1. **Status badge wording**: "Saved" means the form matches the stored settings,
-   or the defaults when nothing is stored, so it also shows for a website with nothing stored;
+1. **Status badge logic** (verified by tests):
+   "Saved" is meant as "the form matches the stored settings";
    the wording and the "dirty" status are to be reworked.
+   - With nothing stored it shows "Changed": the default selector `null` and the empty field
+     `""` compare as different.
+   - Get updates the status before the fields, so it compares the form as it was before Get
+     with the page; a second Get then shows "Saved" even when the page differs from storage.
+   - Set does not update the status; the next edit compares with the values set, not stored.
 2. **Invalid selector**: the browser ignores the style rule, so nothing is hidden,
    and the popup shows no error.
    The selector is inserted into the rule as typed, so braces in it can add other CSS rules.
@@ -186,8 +191,13 @@ Observed by code reading; not yet verified at runtime unless stated.
 4. **Import**: entries are not validated before they are written to storage;
    `importSettingsFromFile` resolves even after rejecting, and a failed import
    only logs to the console.
-5. **No input validation**: values are read with `parseFloat` and saved as they are
-   (non-numeric ones as `NaN`).
+   A stored entry that is not an object (a string, number or `null`, which an import can write)
+   makes `isPageSettings` throw: the popup on that website stays empty
+   and the export of all settings fails (verified by a probe, not covered by tests).
+5. **No input validation**: values are read with `parseFloat` and stored as they are
+   (verified by tests): negative values and the results of lenient parsing are stored;
+   a non-numeric value (`NaN`) is dropped by storage together with its field,
+   loading then ignores the incomplete entry, so the website's stored settings are lost.
    Applying them (verified by tests):
    - Zoom: empty or non-numeric is rejected by the browser and logged, the zoom stays;
      0 or negative resets to the default zoom (`tabs.setZoom` treats them so);
