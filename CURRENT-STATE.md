@@ -26,6 +26,11 @@ Hiding elements removes what changes from one video to the next around the video
 such as wrapped titles, tag lists, floating headers or cookie banners,
 which would otherwise end up on top of the zoomed and scrolled video.
 
+The typical flow: on a website visited regularly, with the page already loaded,
+the user zooms (Ctrl+/-) and scrolls (mouse wheel) by hand until the page looks right,
+then opens the popup, reads the state with Get and stores it.
+The popup's fields are mostly for fine-tuning, not for entering the settings from scratch.
+
 This use case explains the current behaviour, which is intended:
 
 - Settings are applied only on purpose (Set or the keyboard command), never automatically.
@@ -58,7 +63,7 @@ This use case explains the current behaviour, which is intended:
 | Build | none; `src/` is the extension root |
 | Dependencies | none at runtime; dev tooling via npm in Docker (see `AGENTS.md`) |
 | Lint / format | Biome (npm, run in Docker), see `AGENTS.md` |
-| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; a placeholder test that opens the popup and a test of the export |
+| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; tests of opening the popup, the export, the blocked view, the keyboard command, and Set, Get and Reset on test pages (`tests/page.spec.js`, more to follow) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint and tests on pull requests and pushes to `master` |
 | Dependency updates | Dependabot (`.github/dependabot.yml`), monthly; not active before the final merge |
 | Localization | none, English only, texts hard-coded in HTML and JS |
@@ -169,34 +174,40 @@ This use case explains the current behaviour, which is intended:
 
 Observed by code reading; not yet verified at runtime unless stated.
 
-1. **Settings are never applied automatically**: only Set in the popup or the
-   `load-apply` command apply stored settings; reloading or revisiting a page loses them.
-2. **Per-tab zoom is reset on navigation** (stated in the `chrome.tabs` docs for the
-   `per-tab` zoom scope), so a zoom set by the extension does not survive following a link.
-3. **"Saved" without stored settings**: for a website without stored settings the popup
-   loads the defaults and still shows "Saved".
-4. **Invalid selector**: the browser ignores the style rule, so nothing is hidden,
+1. **Status badge wording**: "Saved" means the form matches the stored settings,
+   or the defaults when nothing is stored, so it also shows for a website with nothing stored;
+   the wording and the "dirty" status are to be reworked.
+2. **Invalid selector**: the browser ignores the style rule, so nothing is hidden,
    and the popup shows no error.
    The selector is inserted into the rule as typed, so braces in it can add other CSS rules.
-5. **Keyboard command without feedback**: on pages the extension may not script,
+   Both verified by tests.
+3. **Keyboard command without feedback**: on pages the extension may not script,
    the command does nothing and gives no feedback.
-6. **Import**: entries are not validated before they are written to storage;
+4. **Import**: entries are not validated before they are written to storage;
    `importSettingsFromFile` resolves even after rejecting, and a failed import
    only logs to the console.
-7. **No input validation**: non-numeric zoom or scroll values become `NaN`
-   and are applied and saved as they are.
+5. **No input validation**: values are read with `parseFloat` and saved as they are
+   (non-numeric ones as `NaN`).
+   Applying them (verified by tests):
+   - Zoom: empty or non-numeric is rejected by the browser and logged, the zoom stays;
+     0 or negative resets to the default zoom (`tabs.setZoom` treats them so);
+     values outside the browser's own range of 25 % to 500 % are applied (10 %, 1000 %).
+   - Scroll: empty, non-numeric or negative scrolls to 0,
+     beyond the page stops at its end, decimals are rounded by the browser.
+   - Parsing is lenient and not localized: trailing text is ignored (`150%`, `300px`),
+     exponents are read (`1e2`), and a decimal comma ends the number (`1,5` zooms to 1 %).
    The loose `==`/`!=` comparisons in `popup.js` and `settings.js` that rely on this
    are marked with `biome-ignore` until values are validated.
-8. **`storage.sync` quotas** (about 100 KB in total, 8 KB per item, 512 items)
+6. **`storage.sync` quotas** (about 100 KB in total, 8 KB per item, 512 items)
    limit the number of websites and are not handled.
-9. **Dead code**: `isTabInfo` (checks fields `x` and `y` that tab info objects do not have)
+7. **Dead code**: `isTabInfo` (checks fields `x` and `y` that tab info objects do not have)
    is unused; the status label's `else` branch is unreachable.
    Redundant checks: `isString` after `isHostnameValid`, the outer `try` in `createTabInfo`.
    The service worker loads the whole shared scripts it mostly does not use,
    including the import and export code, which uses `FileReader`, `window` and `document`
    that a service worker does not have.
-10. **Logging**: `console.log` calls in the service worker and the popup.
-11. **Accessibility**: form fields have no associated labels,
+8. **Logging**: `console.log` calls in the service worker and the popup.
+9. **Accessibility**: form fields have no associated labels,
     the icon buttons and split toggles have no accessible names.
-12. **README** says "JQuery query string" for what is a CSS selector,
+10. **README** says "JQuery query string" for what is a CSS selector,
     describes building with TypeScript and npm, and has no screenshots or store-listing text.

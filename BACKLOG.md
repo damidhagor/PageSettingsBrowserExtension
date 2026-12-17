@@ -37,6 +37,18 @@ An entry is not a request: do not start on it unless asked.
   (a selector, independent of window size and layout),
   and when to apply it on pages that load content late.
 - Hiding elements: one selector or a list; validating the selector and reporting errors.
+- Input validation (intended by the maintainer): numbers are parsed localized
+  (decimal comma and point), clamped to the supported range,
+  and the fields keep to that range.
+  No extension API gives the zoom range: `tabs.setZoom` takes any factor above 0
+  and treats 0 or less as the default zoom; the browser's own range is 25 % to 500 %
+  on desktop (Chromium constants `kMinimumBrowserZoomFactor` and `kMaximumBrowserZoomFactor`).
+  The scroll range can be read from the page.
+  After Set, the popup reads back the state the browser actually applied,
+  shows it and stores that (decided):
+  showing typed and actual values side by side would be too technical and crowd the popup,
+  and in the typical flow (see "Purpose" in `CURRENT-STATE.md`) the page is fully loaded
+  and the values come from the page, not from typing.
 - What settings belong to: hostname (today), origin, or URL path patterns;
   whether `www.` and subdomains share settings.
 - Keyboard commands: keep `load-apply`, give it a suggested shortcut, add others.
@@ -45,17 +57,19 @@ An entry is not a request: do not start on it unless asked.
   between regular and incognito in either mode), so decide on other grounds.
 - Popup design: what the Get, Set, Reset, save and backup actions become,
   and how status and errors are shown,
+  with a reworked "dirty" status and wording for the status badge
+  (today "Saved" also means "nothing stored and nothing changed"),
   including pages that do not allow changes (today a provisional blocked view).
 
 ### Permissions and data
 
-- Settings storage mechanism, to be discussed as a whole:
+- Settings storage mechanism, to be rewritten completely and discussed as a whole:
   `storage.sync` (today, synced, about 100 KB) or `storage.local`;
   how settings are structured (today one unversioned entry per hostname)
   and fit the new mechanisms (maximize element and the additional ones);
   versioning and upgrading stored settings (see the settings rework under feature ideas);
   the `storage.sync` quotas (known issue in `CURRENT-STATE.md`).
-- Import and export mechanism, to be discussed as a whole:
+- Import and export mechanism, to be rewritten completely and discussed as a whole:
   what it is for next to synced storage (backup, moving between browsers or profiles);
   the file format and whether the version 1 export format stays importable;
   all settings or chosen websites; whether an import replaces or merges;
@@ -76,10 +90,6 @@ An entry is not a request: do not start on it unless asked.
 - Script structure when the code is reworked: ES modules like the sibling
   for the popup and the service worker (`"type": "module"` is documented),
   the functions injected into the page must stay self-contained (no imports).
-- Testing approach for what the sibling did not need:
-  the injected page functions, zoom, storage and the service worker in end-to-end tests.
-  `activeTab` needs a user gesture that Playwright cannot make,
-  so the tests could load a copy of `src/` with host permissions for the test pages.
 
 ## Other extensions (store research, 2026-12-16)
 
@@ -114,6 +124,15 @@ Possible new features, not decided; to be considered when the scope is discussed
 - Element picker: pick the element to maximize, scroll to or hide by clicking it on the page,
   instead of typing a CSS selector (typing stays possible);
   comparable element-hiding extensions nearly all have one.
+- Error reporting: errors in the popup (invalid selectors, failed Get, Set or import)
+  are reported to the user, like the sibling's failures dialog (a `<dialog>` listing them),
+  instead of only being logged to the console.
+- Hidden elements not found: selectors that match nothing on the page
+  (for example after the website changed and a selector that worked before broke)
+  are highlighted in the popup.
+- Managing the hidden elements: each selector as a pill with a delete button
+  and a field to add one, instead of one comma-separated text area
+  (goes with the open decision on one selector or a list).
 
 - Settings rework (planned in 2021):
   - a version 2 settings type;
@@ -128,8 +147,6 @@ Possible new features, not decided; to be considered when the scope is discussed
   helpers that only look unused because the classic scripts share globals,
   and the really unused one (`isTabInfo`).
 - Once the scope is settled: revisit the GitHub description and topics.
-- Tests for the `activeTab` rework, once the Edge smoke test passes:
-  the popup probe and blocked view, Get, Set and Reset on a test page, the keyboard command.
 - Fix and cover the known issues in `CURRENT-STATE.md`.
 - Modernise the extension to current Edge extension best practices
   (manifest fields, i18n, accessibility, permissions review).

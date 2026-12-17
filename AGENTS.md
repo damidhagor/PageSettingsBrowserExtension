@@ -94,6 +94,13 @@ When bumping Playwright by hand, change `@playwright/test` and the image in `Doc
 - **Playwright** runs all tests in one test run;
   end-to-end tests load `src/` as an unpacked extension in Playwright's bundled Chromium
   (fixture in `tests/extension.js`).
+- `activeTab` needs a user gesture that Playwright cannot make:
+  tests that script pages set `hostPermissions` for their test pages,
+  and the fixture then loads a copy of `src/` whose manifest grants them.
+  The test pages are served with `context.route`, the popup opens in a background tab
+  so the page stays the active tab, and the keyboard command is fired with
+  `chrome.commands.onCommand.dispatch` in the service worker,
+  as Playwright cannot press browser shortcuts.
 - Tests pin down the extension's current state, including what the rules in this file require.
   Any change of that state makes them fail, so it is noticed and made deliberately.
   Not everything a test checks is a rule.
@@ -239,6 +246,10 @@ These apply to every CI workflow.
 - Do not ask permission for read-only checks.
 - Challenge a proposal, including your own, against the existing patterns of the repo
   before building it.
+- Guideline, not a rule: design popup features for the typical flow
+  (see "Purpose" in `CURRENT-STATE.md`) and for users who are not power users;
+  keep technical detail out of the popup.
+  Challenge this when a case calls for it.
 - The user is new to browser extension development:
   explain unfamiliar concepts and options briefly, and back recommendations with current sources.
 - After an `edit` that touches a line boundary, check the diff for accidentally deleted text.

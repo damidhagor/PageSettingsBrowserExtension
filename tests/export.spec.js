@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { expect, popupUrl, test } from "./extension.js";
+import { expect, test } from "./extension.js";
 
-test("exporting downloads the settings as a JSON file", async ({ page }) => {
+test("exporting downloads the settings as a JSON file", async ({ page, popupUrl }) => {
     const settings = {
         "example.com": { zoomFactor: 1.5, scrollX: 0, scrollY: 200, elements: "#header" },
     };
