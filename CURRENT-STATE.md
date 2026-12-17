@@ -63,7 +63,7 @@ This use case explains the current behaviour, which is intended:
 | Build | none; `src/` is the extension root |
 | Dependencies | none at runtime; dev tooling via npm in Docker (see `AGENTS.md`) |
 | Lint / format | Biome (npm, run in Docker), see `AGENTS.md` |
-| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; tests of opening the popup, the export, the keyboard command, and Set, Get and Reset on test pages (`tests/page.spec.js`), storing, loading, clearing and the status badge (`tests/storage.spec.js`), the blocked view (`tests/blocked.spec.js`); more to follow |
+| Tests | Playwright (npm, run in Docker), see `AGENTS.md`; tests of opening the popup, the export, and Set, Get and Reset on test pages (`tests/page.spec.js`), storing, loading, clearing and the status badge (`tests/storage.spec.js`), the blocked view (`tests/blocked.spec.js`), the keyboard command (`tests/command.spec.js`) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint and tests on pull requests and pushes to `master` |
 | Dependency updates | Dependabot (`.github/dependabot.yml`), monthly; not active before the final merge |
 | Localization | none, English only, texts hard-coded in HTML and JS |
@@ -170,8 +170,9 @@ This use case explains the current behaviour, which is intended:
 
 ### Service worker (`src/scripts/background.js`)
 
-- On the `load-apply` command it loads the active tab's stored settings and applies them.
-  On pages it may not script, nothing happens.
+- On the `load-apply` command it loads the active tab's stored settings and applies them,
+  or the defaults when nothing is stored; other tabs are not changed.
+  On pages it may not script, nothing happens (verified by tests).
 
 ## Known issues and observations
 
@@ -190,7 +191,9 @@ Observed by code reading; not yet verified at runtime unless stated.
    The selector is inserted into the rule as typed, so braces in it can add other CSS rules.
    Both verified by tests.
 3. **Keyboard command without feedback**: on pages the extension may not script,
-   the command does nothing and gives no feedback.
+   the command does nothing and gives no feedback;
+   where it may read the URL (the extension's own pages) it logs an error to the service worker's
+   console, on browser pages not even that (verified by tests).
 4. **Import**: entries are not validated before they are written to storage;
    `importSettingsFromFile` resolves even after rejecting, and a failed import
    only logs to the console.
