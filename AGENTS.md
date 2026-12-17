@@ -40,9 +40,10 @@ following the sibling extension in `F:\OpenMultipleUrlsBrowserExtension`.
 - No type checking (no `@ts-check`, no type declaration packages);
   JSDoc comments are fine as documentation.
 - The scripts are classic scripts sharing globals, not ES modules,
-  because the content script shares helpers with the popup and the service worker
-  and content scripts cannot be modules.
-  This is a straight port of the former TypeScript and changes when the code is reworked.
+  a straight port of the former TypeScript; whether they become modules is open (`BACKLOG.md`).
+- There are no content scripts: functions injected into a page with `scripting.executeScript`
+  must be self-contained, using only their arguments and the page's DOM,
+  because only the function's source is sent to the page.
 - The popup follows the browser's light or dark theme:
   every color that differs between them is a variable in `:root` of `src/popup.css`,
   defined with `light-dark()`; rules use only these variables.

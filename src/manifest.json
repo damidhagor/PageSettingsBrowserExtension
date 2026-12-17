@@ -22,19 +22,8 @@
   "background": {
     "service_worker": "scripts/background.js"
   },
-  "content_scripts": [
-    {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": [
-        "scripts/functions/settings.js",
-        "scripts/functions/messages.js",
-        "scripts/functions/types.js",
-        "scripts/content.js"
-      ]
-    }
-  ],
   "incognito": "spanning",
-  "permissions": ["storage", "tabs", "downloads"],
+  "permissions": ["activeTab", "scripting", "storage"],
   "commands": {
     "load-apply": {
       "description": "Load & apply page settings"

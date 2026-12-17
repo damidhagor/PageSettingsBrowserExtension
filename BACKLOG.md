@@ -29,14 +29,14 @@ An entry is not a request: do not start on it unless asked.
     maximize the player container (which holds the controls), not only the `<video>`.
   - Options for flexibility, for example: without border, as a modal popup over the page,
     with the video title shown.
+  - The maximized element is read back from the page by a marker attribute,
+    like the hidden elements by their `<style>` element.
   - How the mechanisms combine in one setting and one keyboard command,
     and how the popup presents them.
 - Scroll position: pixels (today), a relative position, or scrolling an element into view
   (a selector, independent of window size and layout),
   and when to apply it on pages that load content late.
-- Hiding elements: an injected style rule (`display: none !important`)
-  would also hide elements added later and is easy to undo;
-  one selector or a list; validating the selector and reporting errors.
+- Hiding elements: one selector or a list; validating the selector and reporting errors.
 - What settings belong to: hostname (today), origin, or URL path patterns;
   whether `www.` and subdomains share settings.
 - Keyboard commands: keep `load-apply`, give it a suggested shortcut, add others.
@@ -44,29 +44,11 @@ An entry is not a request: do not start on it unless asked.
   Both share the stored settings (`chrome.storage.sync` and `.local` are shared
   between regular and incognito in either mode), so decide on other grounds.
 - Popup design: what the Get, Set, Reset, save and backup actions become,
-  and how status and errors are shown.
+  and how status and errors are shown,
+  including pages that do not allow changes (today a provisional blocked view).
 
 ### Permissions and data
 
-- Permission model: a content script on every website and the `tabs` permission (today),
-  versus `activeTab` with `scripting` on demand,
-  or optional host permissions granted per website (needed for applying automatically).
-  `activeTab` fits applying on purpose: the keyboard command and the toolbar action grant it,
-  it lasts until the user navigates away and shows no warning at install;
-  without a content script on every website, the scripts can become ES modules.
-  Code injected with `scripting.executeScript` stays in the page until it navigates or reloads,
-  across tab switches, like today's content script;
-  injecting again reuses the same isolated world.
-  So applied settings and "Get" keep working.
-  The toolbar icon is no longer disabled on pages without the content script;
-  the popup reports pages it cannot access (`edge://` pages, the store) instead.
-  To verify in a prototype: that opening the popup grants it,
-  and that switching tabs and back keeps the grant.
-- Reading the applied state back from the page instead of keeping it in script variables:
-  hidden elements as an injected `<style>` element (removing it undoes them),
-  zoom from `tabs.getZoom`, scroll position live from the page,
-  the maximized element by a marker attribute;
-  "Get" then stays correct after repeated injection or an extension reload.
 - Settings storage mechanism, to be discussed as a whole:
   `storage.sync` (today, synced, about 100 KB) or `storage.local`;
   how settings are structured (today one unversioned entry per hostname)
@@ -77,7 +59,7 @@ An entry is not a request: do not start on it unless asked.
   what it is for next to synced storage (backup, moving between browsers or profiles);
   the file format and whether the version 1 export format stays importable;
   all settings or chosen websites; whether an import replaces or merges;
-  a real file download, validation and error messages
+  validation and error messages
   (known issues in `CURRENT-STATE.md`).
 - Moving the maintainer's existing settings:
   an extension installed from the store has a different ID than the unpacked one,
@@ -93,10 +75,11 @@ An entry is not a request: do not start on it unless asked.
   English and German.
 - Script structure when the code is reworked: ES modules like the sibling
   for the popup and the service worker (`"type": "module"` is documented),
-  while content scripts cannot be modules (the extension docs offer no such option);
-  how the content script then gets its helpers depends on the permission model.
+  the functions injected into the page must stay self-contained (no imports).
 - Testing approach for what the sibling did not need:
-  content script, zoom, storage and the service worker in end-to-end tests.
+  the injected page functions, zoom, storage and the service worker in end-to-end tests.
+  `activeTab` needs a user gesture that Playwright cannot make,
+  so the tests could load a copy of `src/` with host permissions for the test pages.
 
 ## Other extensions (store research, 2026-12-16)
 
@@ -143,8 +126,10 @@ Possible new features, not decided; to be considered when the scope is discussed
 - Address the warnings behind the `noUnusedVariables` override for `src/scripts/functions/`
   in `biome.json` (see `AGENTS.md`), so the override can be removed:
   helpers that only look unused because the classic scripts share globals,
-  and the really unused ones (`isTabInfo`, `sendRuntimeMessage`, `setElementsStateToPage`).
+  and the really unused one (`isTabInfo`).
 - Once the scope is settled: revisit the GitHub description and topics.
+- Tests for the `activeTab` rework, once the Edge smoke test passes:
+  the popup probe and blocked view, Get, Set and Reset on a test page, the keyboard command.
 - Fix and cover the known issues in `CURRENT-STATE.md`.
 - Modernise the extension to current Edge extension best practices
   (manifest fields, i18n, accessibility, permissions review).

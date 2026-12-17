@@ -4,7 +4,6 @@
         <link rel="stylesheet" href="popup.css">
 
         <script src="scripts/functions/settings.js"></script>
-        <script src="scripts/functions/messages.js"></script>
         <script src="scripts/functions/page.js"></script>
         <script src="scripts/functions/tabs.js"></script>
         <script src="scripts/functions/storage.js"></script>
@@ -19,6 +18,22 @@
 
                 <div id="statusLbl"></div>
             </header>
+
+            <p id="blockedMsg" hidden>
+                <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                >
+                    <circle cx="8" cy="8" r="6.75" />
+                    <path d="M3.25 12.75L12.75 3.25" />
+                </svg>
+                This page does not allow changes by extensions.
+            </p>
 
             <div>
                 <h2>Website</h2>

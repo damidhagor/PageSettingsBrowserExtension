@@ -26,6 +26,8 @@
     let backupBtn2;
     let restoreBtn;
     let restoreInput;
+    let blockedMsg;
+    let pageBlocked = false;
 
     document.addEventListener("DOMContentLoaded", async () => {
         websiteTb = document.querySelector("#websiteLbl");
@@ -60,27 +62,13 @@
         restoreBtn?.addEventListener("click", restoreBtn_click);
         restoreInput = document.querySelector("#restoreInput");
         restoreInput?.addEventListener("change", restoreInput_change);
-
-        chrome.runtime.onMessage.addListener(async (request, _sender, sendResponse) => {
-            let result = false;
-
-            const message = request;
-            if (isMessage(message)) {
-                const topic = message.topic;
-
-                if (topic === MessageTopics.GetSettingsFromPage) {
-                    getFromPage();
-                    result = true;
-                } else if (topic === MessageTopics.SetSettingsToPage) {
-                    setToPage();
-                    result = true;
-                }
-            }
-
-            sendResponse(result);
-        });
+        blockedMsg = document.querySelector("#blockedMsg");
 
         await loadSettings();
+
+        if (activeTabInfo === null || !(await isPageAccessible(activeTabInfo.id))) {
+            showPageBlocked();
+        }
     });
 
     // #region Eventhandlers
@@ -175,7 +163,12 @@
     async function getFromPage() {
         const activeTabId = await getActiveTabId();
         if (activeTabId !== null) {
-            settings = await getSettingsFromPage(activeTabId);
+            try {
+                settings = await getSettingsFromPage(activeTabId);
+            } catch (error) {
+                console.log(`Error getting settings: ${error}`);
+                settings = createDefaultPageSettings();
+            }
             setSettingsToUI();
         }
     }
@@ -184,7 +177,30 @@
         getSettingsFromUI();
 
         const activeTabId = await getActiveTabId();
-        if (activeTabId !== null) await setSettingsToPage(activeTabId, settings);
+        if (activeTabId !== null) {
+            try {
+                await setSettingsToPage(activeTabId, settings);
+            } catch (error) {
+                console.log(`Error setting settings: ${error}`);
+            }
+        }
+    }
+
+    // The page cannot be scripted (browser pages, the extension stores):
+    // only the backup actions stay usable.
+    function showPageBlocked() {
+        pageBlocked = true;
+        blockedMsg.hidden = false;
+
+        for (const control of [zoomTb, scrollXTb, scrollYTb, elementsQueryTb]) {
+            control.disabled = true;
+        }
+        for (const button of document.querySelectorAll(".actions > button, #saveGroup button")) {
+            button.disabled = true;
+        }
+
+        statusLbl.classList.remove("unsaved", "saved", "changed");
+        statusLbl.textContent = "";
     }
 
     async function resetPage() {
@@ -220,8 +236,8 @@
                 ? "-"
                 : String(settings.scrollY);
         elementsQueryTb.value = settings.elements ?? "";
-        saveBtn1.disabled = !isHostnameValid(activeTabInfo?.host);
-        saveBtn2.disabled = !isHostnameValid(activeTabInfo?.host);
+        saveBtn1.disabled = pageBlocked || !isHostnameValid(activeTabInfo?.host);
+        saveBtn2.disabled = pageBlocked || !isHostnameValid(activeTabInfo?.host);
     }
 
     function updateStatusLbl() {

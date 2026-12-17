@@ -68,7 +68,7 @@ This use case explains the current behaviour, which is intended:
 ## Repository
 
 - `src/` is the extension root: `manifest.json`, `popup.html`, `popup.css`, `images/`,
-  and `scripts/` with `background.js`, `content.js` and `popup.js`
+  and `scripts/` with `background.js` and `popup.js`
   and the shared helpers in `scripts/functions/`.
 - GitHub repository `damidhagor/PageSettingsBrowserExtension`
   (renamed from `RemoveDOMElementsBrowserExtension` and `PageSettingsChromeExtension`,
@@ -94,9 +94,8 @@ This use case explains the current behaviour, which is intended:
 
 - `action.default_popup` = `popup.html`; icons 16/32/48/128.
 - Background service worker `scripts/background.js`, loading the helpers with `importScripts`.
-- Content scripts (`settings.js`, `messages.js`, `types.js`, `content.js`)
-  injected into every `http://` and `https://` page.
-- `permissions`: `storage`, `tabs`, `downloads`.
+- No content scripts: the page code is injected on demand with `chrome.scripting.executeScript`.
+- `permissions`: `activeTab`, `scripting`, `storage`; no host permissions, so no install warning.
 - `incognito: "spanning"`: one extension instance shared with incognito windows
   (only active if the user enables the extension for incognito).
 - `commands.load-apply` ("Load & apply page settings") without `suggested_key`,
@@ -120,15 +119,19 @@ This use case explains the current behaviour, which is intended:
 
 1. On load: reads the active tab's hostname and loads its stored settings into the form
    (defaults if nothing is stored) and shows the hostname.
+   Then it probes whether it may script the page (opening the popup grants `activeTab`).
+   If not (browser pages such as `edge://`, the extension stores, policy-blocked pages),
+   it shows "This page does not allow changes by extensions" and disables the form,
+   Get, Set, Reset and the save split button; the backup split button stays usable.
 2. Form fields: zoom in percent, scroll X and Y in pixels, and a textarea for the selector.
    Values are parsed with `parseFloat`; a value that is not a number shows as `-`.
 3. Status badge: "Saved" (green), "Changed" (yellow) once a field differs from the loaded
    settings, "Unsaved" (red) after clearing or without a hostname.
-4. **Get**: reads the page's current scroll position (content script) and zoom
-   (`chrome.tabs.getZoom`) into the form; the selector is the one last applied to the page.
+4. **Get**: reads the page's current scroll position and the selector last applied to it
+   (injected `readPageState`) and the zoom (`chrome.tabs.getZoom`) into the form.
 5. **Set**: applies the form to the page: sets the zoom with scope `per-tab`
-   (`chrome.tabs.setZoomSettings`, `chrome.tabs.setZoom`), then the content script
-   hides the elements and scrolls.
+   (`chrome.tabs.setZoomSettings`, `chrome.tabs.setZoom`),
+   then the injected `applyPageState` hides the elements and scrolls.
 6. **Reset**: resets the form to the defaults and applies them to the page.
 7. Save split button (floppy icon): the main button and **Store settings** save the form
    for the hostname (disabled without a hostname);
@@ -143,20 +146,24 @@ This use case explains the current behaviour, which is intended:
    keeping others) and shows an `alert` on success.
 9. Fixed size 400 × 500 px; section titles are `<h6>` elements, not `<label>`s.
 
-### Content script (`src/scripts/content.js`)
+### Page access (`src/scripts/functions/page.js`)
 
-- Answers messages from the popup and the service worker:
-  `GetStatus` (always `true`), `GetPageSettings` (current scroll position),
-  `SetPageSettings` (apply), `SetElementsState` (show or hide the elements).
-- Apply: shows the elements hidden before, hides every element matching the selector
-  with an inline `display: none`, then scrolls `documentElement` and `body`.
-- Reading the scroll position takes the maximum of `documentElement`, `body` and `window`.
+- The popup and the keyboard command get `activeTab` for the active tab;
+  the grant lasts until the tab navigates to another origin or is closed,
+  also across switching tabs (Chromium `ActiveTabPermissionGranter`).
+- `readPageState` and `applyPageState` are injected with `chrome.scripting.executeScript`
+  and return their result directly; they are self-contained and keep no state in the page.
+- Apply: replaces one `<style>` element in the page (`id="page-settings-hide-elements"`,
+  the selector in `data-selector`) with the rule `<selector> { display: none !important; }`,
+  which also hides matching elements added later; an empty selector removes it.
+  Then it scrolls `documentElement` and `body`.
+- Reading takes the scroll position as the maximum of `documentElement`, `body` and `window`,
+  and the selector from the `<style>` element (`null` if there is none).
 
 ### Service worker (`src/scripts/background.js`)
 
-- On `tabs.onActivated` and every `tabs.onUpdated` event it sends `GetStatus`
-  to the active tab and enables the toolbar button only if the content script answers.
 - On the `load-apply` command it loads the active tab's stored settings and applies them.
+  On pages it may not script, nothing happens.
 
 ## Known issues and observations
 
@@ -168,38 +175,28 @@ Observed by code reading; not yet verified at runtime unless stated.
    `per-tab` zoom scope), so a zoom set by the extension does not survive following a link.
 3. **"Saved" without stored settings**: for a website without stored settings the popup
    loads the defaults and still shows "Saved".
-4. **Invalid selector**: `querySelectorAll` throws in the content script's message handler,
-   the popup gets no answer and shows no error.
-5. **Dynamic content**: elements matching the selector that appear after applying
-   (for example overlays added later) are not hidden.
-6. **Toolbar button disabled where the content script is missing**: on pages opened before
-   the extension was installed or updated (until reloaded), and on non-web pages.
-   The status check runs on every `tabs.onUpdated` event (several per page load).
-7. **Broad access**: the content script runs on every website and the `tabs` permission
-   gives access to all tab URLs, which the store review and the install prompt will show.
-8. **Unused permission**: `downloads` is requested but never used.
-9. **Import**: entries are not validated before they are written to storage;
+4. **Invalid selector**: the browser ignores the style rule, so nothing is hidden,
+   and the popup shows no error.
+   The selector is inserted into the rule as typed, so braces in it can add other CSS rules.
+5. **Keyboard command without feedback**: on pages the extension may not script,
+   the command does nothing and gives no feedback.
+6. **Import**: entries are not validated before they are written to storage;
    `importSettingsFromFile` resolves even after rejecting, and a failed import
    only logs to the console.
-10. **No input validation**: non-numeric zoom or scroll values become `NaN`
-    and are applied and saved as they are.
-    The loose `==`/`!=` comparisons in `popup.js` and `settings.js` that rely on this
-    are marked with `biome-ignore` until values are validated.
-11. **`storage.sync` quotas** (about 100 KB in total, 8 KB per item, 512 items)
-    limit the number of websites and are not handled.
-12. **Dead code**: the popup's handlers for `GetSettingsFromPage` and `SetSettingsToPage`
-    (no sender), `setElementsStateToPage` and `isTabInfo` (checks fields `x` and `y`
-    that tab info objects do not have) are unused; `sendRuntimeMessage` is unused;
-    the status label's `else` branch is unreachable.
-    Fallbacks that never apply (`?? createDefaultPageSettings()` and `?? false`
-    after `sendTabMessage`, which rejects on falsy answers; `settings ??` in the content script)
-    and redundant checks (`isString` after `isHostnameValid`, the outer `try` in `createTabInfo`).
-    Each context loads whole shared scripts it mostly does not use:
-    the content script and the service worker load the import and export code,
-    which uses `FileReader` and `window` that a service worker does not have.
-13. **Logging**: many `console.log` calls in the service worker and content script,
-    including on every page.
-14. **Accessibility**: form fields have no associated labels,
+7. **No input validation**: non-numeric zoom or scroll values become `NaN`
+   and are applied and saved as they are.
+   The loose `==`/`!=` comparisons in `popup.js` and `settings.js` that rely on this
+   are marked with `biome-ignore` until values are validated.
+8. **`storage.sync` quotas** (about 100 KB in total, 8 KB per item, 512 items)
+   limit the number of websites and are not handled.
+9. **Dead code**: `isTabInfo` (checks fields `x` and `y` that tab info objects do not have)
+   is unused; the status label's `else` branch is unreachable.
+   Redundant checks: `isString` after `isHostnameValid`, the outer `try` in `createTabInfo`.
+   The service worker loads the whole shared scripts it mostly does not use,
+   including the import and export code, which uses `FileReader`, `window` and `document`
+   that a service worker does not have.
+10. **Logging**: `console.log` calls in the service worker and the popup.
+11. **Accessibility**: form fields have no associated labels,
     the icon buttons and split toggles have no accessible names.
-15. **README** says "JQuery query string" for what is a CSS selector,
+12. **README** says "JQuery query string" for what is a CSS selector,
     describes building with TypeScript and npm, and has no screenshots or store-listing text.
