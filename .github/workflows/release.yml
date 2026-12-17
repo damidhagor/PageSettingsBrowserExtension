@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Create draft release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require master
+        if: ${{ github.ref != 'refs/heads/master' }}
+        run: |
+          echo "::error::Releases are created from master only, not from $GITHUB_REF."
+          exit 1
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(jq -r .version src/manifest.json)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=src/manifest.json::Version \"$version\" is not MAJOR.MINOR.PATCH."
+            exit 1
+          fi
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error file=src/manifest.json::A release v$version already exists, raise the version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build zip
+        id: zip
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          zip_file="page-settings-$VERSION.zip"
+          (cd src && zip -r -X "../$zip_file" .)
+          unzip -l "$zip_file"
+          echo "file=$zip_file" >> "$GITHUB_OUTPUT"
+
+      - name: Create draft release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ZIP_FILE: ${{ steps.zip.outputs.file }}
+        run: >
+          gh release create "v$VERSION" "$ZIP_FILE"
+          --repo "$GITHUB_REPOSITORY"
+          --draft
+          --target "$GITHUB_SHA"
+          --title "v$VERSION"
+          --generate-notes
