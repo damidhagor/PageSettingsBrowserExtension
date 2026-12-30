@@ -1,0 +1,6 @@
+# Auto-detect text files and normalize line endings to LF in the repository,
+# regardless of a contributor's local git config (core.autocrlf). eol=lf also
+# forces LF on checkout, so Windows and CI runners get the same bytes.
+* text=auto eol=lf
+
+*.png binary
