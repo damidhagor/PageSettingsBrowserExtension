@@ -244,6 +244,10 @@ These apply to every CI workflow.
   For simple choices ask one question at a time.
   When the user asks a question, answer it first before changing anything.
 - Do not ask permission for read-only checks.
+- Keep the sibling extension in `F:\OpenMultipleUrlsBrowserExtension` in mind
+  (its `AGENTS.md`, technologies and structure),
+  so the two repositories do not drift apart unintentionally.
+  Discuss deliberate differences with the user.
 - Challenge a proposal, including your own, against the existing patterns of the repo
   before building it.
 - Guideline, not a rule: design popup features for the typical flow

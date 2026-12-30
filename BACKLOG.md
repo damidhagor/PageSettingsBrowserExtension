@@ -164,10 +164,3 @@ Possible new features, not decided; to be considered when the scope is discussed
   explaining the permissions, the first submission as a new product,
   and the store listing once it exists.
 - Rewrite `README.md` as repository documentation.
-- At the end of the overhaul, keep this repository and the sibling extension aligned:
-  - in `AGENTS.md`, replace the line about the sibling as the guiding document
-    with a rule to keep the sibling's `AGENTS.md`, technologies and structure in mind,
-    so the two repositories do not drift apart unintentionally;
-  - send the sibling's session a message to add the same rule there
-    and to state there that it is an Edge extension,
-    without wording like "primary" or Chrome as a further browser.
